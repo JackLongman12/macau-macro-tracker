@@ -4,6 +4,12 @@ A calorie and macro tracker built for Macau: food from cha chaan tengs, Macanese
 
 It's an installable web app (PWA). It works offline and keeps all your data on your device.
 
+<p>
+  <img src="docs/screenshots/theme-dark.jpg" width="220" alt="Dark theme">
+  <img src="docs/screenshots/theme-paper.jpg" width="220" alt="Paper theme">
+  <img src="docs/screenshots/theme-android.jpg" width="220" alt="Android theme">
+</p>
+
 ## Features
 
 - **Barcode scanning** with the phone camera (ZXing), or from a photo, or by typing the number. Barcodes are looked up in your own foods first, then in [Open Food Facts](https://world.openfoodfacts.org), which has good coverage of products sold in Hong Kong and Macau.
