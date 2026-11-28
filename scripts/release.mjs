@@ -7,6 +7,7 @@
  *   npm run release -- minor "notes"  # 1.0.0 -> 1.1.0, with release notes
  *   npm run release -- 2.0.0
  *   npm run release -- current        # publish the version already in package.json
+ *   npm run release -- minor notes.md # notes from a file (use this for multi-line notes on Windows)
  *
  * Needs: JDK 21, Android SDK, gh CLI logged in, android/keystore.properties + keystore.
  */
@@ -15,7 +16,9 @@ import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from
 import { homedir } from 'node:os'
 import { join } from 'node:path'
 
-const [bump = 'patch', notes = ''] = process.argv.slice(2)
+const [bump = 'patch', notesArg = ''] = process.argv.slice(2)
+// npm on Windows drops everything after the first newline of an argument, so long notes come from a file
+const notes = notesArg && existsSync(notesArg) ? readFileSync(notesArg, 'utf8') : notesArg
 const run = (cmd, opts = {}) => {
   console.log(`\n$ ${cmd}`)
   execSync(cmd, { stdio: 'inherit', ...opts })
