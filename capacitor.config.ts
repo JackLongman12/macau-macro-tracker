@@ -5,8 +5,21 @@ const config: CapacitorConfig = {
   appName: 'Macau Macros',
   webDir: 'dist',
   android: {
-    // keep the status bar area matching the app background
     backgroundColor: '#0c0c0d',
+  },
+  plugins: {
+    // In-app updates: we decide when to download (from our own GitHub releases) and apply.
+    // No Capgo cloud: no update server, no stats, no channels.
+    CapacitorUpdater: {
+      autoUpdate: false,
+      updateUrl: '',
+      statsUrl: '',
+      channelUrl: '',
+      appReadyTimeout: 10000,
+      autoDeleteFailed: true,
+      autoDeletePrevious: true,
+      resetWhenUpdate: true,
+    },
   },
 }
 

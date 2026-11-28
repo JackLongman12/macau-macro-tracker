@@ -1,7 +1,6 @@
-import { useEffect, useState } from 'react'
-import { Capacitor } from '@capacitor/core'
+import { useState } from 'react'
 import type { Food } from '../types'
-import { checkForUpdate, currentVersion, openDownload, REPO } from '../lib/updates'
+import { isNative, REPO, runningVersion, useUpdates } from '../lib/updates'
 import { useT } from '../lib/i18n'
 import { useStore } from '../lib/store'
 import { LangSwitch, ProfileForm } from './ProfileForm'
@@ -9,6 +8,7 @@ import { ThemePicker } from './ThemePicker'
 import { FoodForm } from './FoodForm'
 import { RecipeBuilder } from './RecipeBuilder'
 import { HealthSection } from './HealthSection'
+import { DatabasesSection } from './DatabasesSection'
 import { FoodRow, NavRow, Section, Sheet } from './ui'
 
 function downloadJson(name: string, data: unknown) {
@@ -28,18 +28,7 @@ export function Settings() {
   const reset = useStore((s) => s.reset)
   const customFoods = useStore((s) => s.customFoods)
   const [foodsOpen, setFoodsOpen] = useState(false)
-  const [version, setVersion] = useState('')
-  const [upd, setUpd] = useState<'idle' | 'checking' | 'latest' | { latest: string; url: string }>('idle')
-
-  useEffect(() => {
-    currentVersion().then(setVersion)
-  }, [])
-
-  const check = async () => {
-    setUpd('checking')
-    const u = await checkForUpdate().catch(() => null)
-    setUpd(u?.available ? { latest: u.latest, url: u.apkUrl } : 'latest')
-  }
+  const upd = useUpdates()
 
   const exportAll = () => {
     const { diary, weights, customFoods, favourites, recent, profile, lang, offCache, healthOn } = useStore.getState()
@@ -63,6 +52,8 @@ export function Settings() {
       <ProfileForm key={JSON.stringify(profile)} initial={profile} cta={t('save')} onSave={setProfile} />
 
       <HealthSection />
+
+      <DatabasesSection />
 
       <Section>
         <NavRow label={t('foods')} detail={customFoods.length || undefined} onClick={() => setFoodsOpen(true)} />
@@ -94,17 +85,26 @@ export function Settings() {
       <Section title={t('about')} foot={t('sourcesShort')}>
         <div className="row">
           <span className="flex-1">{t('version')}</span>
-          <span className="text-2">{version}</span>
+          <span className="text-2">{runningVersion()}</span>
         </div>
-        {Capacitor.isNativePlatform() ? (
-          typeof upd === 'object' ? (
-            <button className="row link font-semibold" onClick={() => openDownload(upd.url)}>
-              {t('update')} → {upd.latest}
+        {isNative() ? (
+          upd.status === 'ready' ? (
+            <button className="row link font-semibold" onClick={upd.restart}>
+              <span className="flex-1">{t('updReady')} · {upd.latest?.version}</span>
+              {t('updRestart')}
+            </button>
+          ) : upd.status === 'native' ? (
+            <button className="row link font-semibold" onClick={upd.installNative}>
+              <span className="flex-1">{t('updNew')} · {upd.latest?.version}</span>
+              {t('updInstall')}
             </button>
           ) : (
-            <button className="row link" disabled={upd === 'checking'} onClick={check}>
-              <span className="flex-1">{upd === 'checking' ? t('checking') : t('checkUpdates')}</span>
-              {upd === 'latest' && <span className="text-2 text-[15px]">{t('upToDate')}</span>}
+            <button className="row link" disabled={upd.status === 'checking' || upd.status === 'downloading' || upd.status === 'installing'} onClick={upd.check}>
+              <span className="flex-1">
+                {upd.status === 'checking' ? t('checking') : upd.status === 'downloading' || upd.status === 'installing' ? `${t('updDownloading')} ${upd.percent}%` : t('checkUpdates')}
+              </span>
+              {upd.status === 'uptodate' && <span className="text-2 text-[15px]">{t('upToDate')}</span>}
+              {upd.status === 'error' && <span className="text-bad text-[15px]">{t('updFailed')}</span>}
             </button>
           )
         ) : (

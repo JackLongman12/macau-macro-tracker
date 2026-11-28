@@ -90,6 +90,8 @@ export function NavRow({ icon, label, detail, onClick }: { icon?: ReactNode; lab
 export function SourceLabel({ food }: { food: Food }) {
   const t = useT()
   if (food.source === 'off') return <span>{t('fromOff')}</span>
+  if (food.source === 'usda') return <span>{t('srcUsda')}</span>
+  if (food.source === 'dsld') return <span>{t('srcDsld')}</span>
   if (food.source === 'custom') return <span>{t('fromCustom')}</span>
   return <span>{t('fromMacau')}</span>
 }

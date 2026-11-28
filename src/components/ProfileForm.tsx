@@ -3,7 +3,7 @@ import { ChevronDown, ChevronLeft } from 'lucide-react'
 import type { Activity, Goal, Lang, Profile, Sex } from '../types'
 import { useStore } from '../lib/store'
 import { useT, type TKey } from '../lib/i18n'
-import { calorieGoal, macroGoals } from '../lib/nutrition'
+import { DEFAULT_PROTEIN_PER_LB, LB_PER_KG, calorieGoal, macroGoals } from '../lib/nutrition'
 import { NumberRow, Section, Segmented, SelectRow } from './ui'
 
 const DEFAULT_SPLIT = { protein: 25, carbs: 45, fat: 30 }
@@ -68,7 +68,7 @@ export function Onboarding() {
 
   const profile: Profile | null =
     goal && sex && age && height && weight && activity
-      ? { goal, sex, age, heightCm: height, weightKg: weight, activity, rate: 0.5, split: DEFAULT_SPLIT }
+      ? { goal, sex, age, heightCm: height, weightKg: weight, activity, rate: 0.5, split: DEFAULT_SPLIT, proteinPerLb: DEFAULT_PROTEIN_PER_LB }
       : null
 
   const steps = [
@@ -161,8 +161,8 @@ export function ProfileForm({ initial, onSave, cta }: { initial: Profile; onSave
   const [advanced, setAdvanced] = useState(false)
   const up = <K extends keyof Profile>(k: K, v: Profile[K]) => setP((x) => ({ ...x, [k]: v }))
   const goals = macroGoals(p)
-  const splitTotal = p.split.protein + p.split.carbs + p.split.fat
-  const valid = p.age > 0 && p.heightCm > 0 && p.weightKg > 0 && splitTotal === 100
+  const fatPct = p.split.fat || 30
+  const valid = p.age > 0 && p.heightCm > 0 && p.weightKg > 0 && fatPct >= 15 && fatPct <= 50
   const dirty = JSON.stringify(p) !== JSON.stringify(initial)
 
   return (
@@ -187,20 +187,33 @@ export function ProfileForm({ initial, onSave, cta }: { initial: Profile; onSave
             <NumberRow label={t('heightShort')} value={p.heightCm} onChange={(v) => up('heightCm', v ?? 0)} suffix="cm" />
             <NumberRow label={t('overrideKcal')} value={p.kcalOverride} onChange={(v) => up('kcalOverride', v)} suffix="kcal" placeholder={t('auto')} />
           </Section>
-          <Section title={`${t('macroSplit')} (${splitTotal}%)`} foot={splitTotal !== 100 ? <span className="text-bad">{t('mustBe100')}</span> : undefined}>
-            {(['carbs', 'protein', 'fat'] as const).map((k) => (
-              <NumberRow
-                key={k}
-                label={
-                  <span>
-                    {t(k)} <span className="text-2 text-[13px]">{goals[k]} g</span>
-                  </span>
-                }
-                value={p.split[k]}
-                suffix="%"
-                onChange={(v) => up('split', { ...p.split, [k]: v ?? 0 })}
-              />
-            ))}
+          <Section title={t('macroSplit')} foot={t('proteinFoot')}>
+            <SelectRow
+              label={
+                <span>
+                  {t('protein')} <span className="text-2 text-[13px]">{goals.protein} g</span>
+                </span>
+              }
+              value={String(p.proteinPerLb ?? DEFAULT_PROTEIN_PER_LB)}
+              onChange={(v) => up('proteinPerLb', parseFloat(v))}
+              options={['0.6', '0.7', '0.8'].map((v) => ({ value: v, label: `${v} g / lb (${(parseFloat(v) * LB_PER_KG).toFixed(1)} g / kg)` }))}
+            />
+            <NumberRow
+              label={
+                <span>
+                  {t('fat')} <span className="text-2 text-[13px]">{goals.fat} g</span>
+                </span>
+              }
+              value={p.split.fat}
+              suffix={t('pctOfKcal')}
+              onChange={(v) => up('split', { ...p.split, fat: v ?? 0 })}
+            />
+            <div className="row">
+              <span className="flex-1">{t('carbs')}</span>
+              <span className="text-2">
+                {goals.carbs} g · {t('theRest')}
+              </span>
+            </div>
           </Section>
         </>
       )}

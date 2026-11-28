@@ -4,8 +4,9 @@ import type { Food, RecipeItem } from '../types'
 import { nameOf, useLang, useT } from '../lib/i18n'
 import { uid, useStore } from '../lib/store'
 import { fmt, scale, sum } from '../lib/nutrition'
-import { findByBarcode, searchLocal } from '../lib/search'
-import { lookupBarcode, searchOff } from '../lib/off'
+import { searchLocal } from '../lib/search'
+import { lookupAnyBarcode, useOnlineSearch } from '../lib/lookup'
+import { OnlineSections } from './OnlineSections'
 import { Section, Sheet } from './ui'
 const Scanner = lazy(() => import('./Scanner').then((m) => ({ default: m.Scanner })))
 
@@ -164,12 +165,9 @@ export function RecipeBuilder({ initial, onSave }: { initial?: Food; onSave: (f:
 function IngredientPicker({ open, onClose, onPick }: { open: boolean; onClose: () => void; onPick: (i: RecipeItem) => void }) {
   const t = useT()
   const customFoods = useStore((s) => s.customFoods)
-  const offCache = useStore((s) => s.offCache)
-  const cacheOff = useStore((s) => s.cacheOff)
   const [q, setQ] = useState('')
   const [mode, setMode] = useState<'search' | 'scan' | 'lookup' | 'notfound'>('search')
   const [chosen, setChosen] = useState<Food | null>(null)
-  const [online, setOnline] = useState<{ loading: boolean; results: Food[] }>({ loading: false, results: [] })
 
   useEffect(() => {
     if (open) {
@@ -186,32 +184,12 @@ function IngredientPicker({ open, onClose, onPick }: { open: boolean; onClose: (
     return [...r.filter((f) => f.category === 'ingredients'), ...r.filter((f) => f.category !== 'ingredients')].slice(0, 25)
   }, [query, customFoods])
 
-  useEffect(() => {
-    if (query.length < 2) return setOnline({ loading: false, results: [] })
-    const ctrl = new AbortController()
-    const id = setTimeout(() => {
-      setOnline((o) => ({ ...o, loading: true }))
-      searchOff(query, { localFirst: true, signal: ctrl.signal })
-        .then((results) => setOnline({ loading: false, results: results.slice(0, 15) }))
-        .catch(() => !ctrl.signal.aborted && setOnline({ loading: false, results: [] }))
-    }, 450)
-    return () => {
-      clearTimeout(id)
-      ctrl.abort()
-    }
-  }, [query])
+  const online = useOnlineSearch(query, 15)
 
   const lookup = (code: string) => {
     setMode('lookup')
-    const local = findByBarcode(code, customFoods) ?? offCache[code]
-    if (local) return setChosen(local)
-    lookupBarcode(code)
-      .then((f) => {
-        if (f) {
-          cacheOff(f)
-          setChosen(f)
-        } else setMode('notfound')
-      })
+    lookupAnyBarcode(code)
+      .then((f) => (f ? setChosen(f) : setMode('notfound')))
       .catch(() => setMode('notfound'))
   }
 
@@ -256,12 +234,7 @@ function IngredientPicker({ open, onClose, onPick }: { open: boolean; onClose: (
           {query ? (
             <>
               <PickList foods={local} onPick={setChosen} />
-              {online.loading && (
-                <p className="section-foot mx-4 mt-3 flex items-center gap-2">
-                  <Loader2 size={14} className="animate-spin" /> {t('searching')}
-                </p>
-              )}
-              <PickList title={t('onlineDb')} foods={online.results} onPick={setChosen} />
+              <OnlineSections results={online} render={(foods, title) => <PickList title={title} foods={foods} onPick={setChosen} />} />
             </>
           ) : (
             <p className="section-foot mx-4 mt-4">{t('ingredientPickHint')}</p>

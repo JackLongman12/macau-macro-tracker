@@ -29,14 +29,19 @@ export function dailyBudget(p: Profile, burned = 0, healthOn = false) {
   return { base, burned, total: base + burned }
 }
 
+export const LB_PER_KG = 2.20462
+export const DEFAULT_PROTEIN_PER_LB = 0.7
+
+/**
+ * Protein is set from body weight (0.6–0.8 g per lb — more than that is mostly unneeded),
+ * fat is a share of calories, and carbs take whatever is left.
+ */
 export function macroGoals(p: Profile, kcalTotal?: number) {
   const kcal = kcalTotal ?? calorieGoal(p)
-  return {
-    kcal,
-    protein: Math.round((kcal * p.split.protein) / 100 / 4),
-    carbs: Math.round((kcal * p.split.carbs) / 100 / 4),
-    fat: Math.round((kcal * p.split.fat) / 100 / 9),
-  }
+  const protein = Math.round(p.weightKg * LB_PER_KG * (p.proteinPerLb ?? DEFAULT_PROTEIN_PER_LB))
+  const fat = Math.round((kcal * (p.split.fat || 30)) / 100 / 9)
+  const carbs = Math.max(0, Math.round((kcal - protein * 4 - fat * 9) / 4))
+  return { kcal, protein, carbs, fat }
 }
 
 export const ZERO: Nutrients = { kcal: 0, protein: 0, carbs: 0, fat: 0, sugar: 0, fiber: 0, sodium: 0, satFat: 0 }

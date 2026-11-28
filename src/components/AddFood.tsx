@@ -3,8 +3,9 @@ import { Barcode, Check, Loader2, ScanBarcode, Search, X } from 'lucide-react'
 import type { Food, Meal } from '../types'
 import { nameOf, useLang, useT } from '../lib/i18n'
 import { useStore } from '../lib/store'
-import { findByBarcode, foodsForStore, searchLocal } from '../lib/search'
-import { lookupBarcode, searchOff } from '../lib/off'
+import { foodsForStore, searchLocal } from '../lib/search'
+import { lookupAnyBarcode, useOnlineSearch } from '../lib/lookup'
+import { OnlineSections } from './OnlineSections'
 import { CATEGORY_META, MACAU_FOODS } from '../data/macauFoods'
 import { STORES, STORE_TYPE_META } from '../data/stores'
 import { FoodDetail, defaultMeal } from './FoodDetail'
@@ -36,8 +37,6 @@ export function AddFood({ open, onClose, date, meal, scan }: { open: boolean; on
   const addEntry = useStore((s) => s.addEntry)
   const customFoods = useStore((s) => s.customFoods)
   const upsertCustom = useStore((s) => s.upsertCustomFood)
-  const cacheOff = useStore((s) => s.cacheOff)
-  const offCache = useStore((s) => s.offCache)
   const targetMeal = meal ?? defaultMeal()
 
   useEffect(() => {
@@ -79,19 +78,9 @@ export function AddFood({ open, onClose, date, meal, scan }: { open: boolean; on
   useEffect(() => {
     if (view.kind !== 'lookup') return
     const code = view.code
-    const local = findByBarcode(code, customFoods) ?? offCache[code]
-    if (local) {
-      setView({ kind: 'detail', food: local })
-      return
-    }
     const ctrl = new AbortController()
-    lookupBarcode(code, ctrl.signal)
-      .then((f) => {
-        if (f) {
-          cacheOff(f)
-          setView({ kind: 'detail', food: f })
-        } else setView({ kind: 'notfound', code })
-      })
+    lookupAnyBarcode(code, ctrl.signal)
+      .then((f) => setView(f ? { kind: 'detail', food: f } : { kind: 'notfound', code }))
       .catch(() => !ctrl.signal.aborted && setView({ kind: 'notfound', code }))
     return () => ctrl.abort()
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -198,29 +187,12 @@ function Home({ q, setQ, go, list }: { q: string; setQ: (s: string) => void; go:
   const customFoods = useStore((s) => s.customFoods)
   const recent = useStore((s) => s.recent)
   const favIds = useStore((s) => s.favourites)
-  const [online, setOnline] = useState<{ loading: boolean; results: Food[]; error?: boolean; for?: string }>({ loading: false, results: [] })
-
   const query = q.trim()
   const isBarcode = /^\d{8,14}$/.test(query)
   const local = useMemo(() => searchLocal(query, customFoods).slice(0, 25), [query, customFoods])
-
-  useEffect(() => {
-    if (query.length < 2 || isBarcode) {
-      setOnline({ loading: false, results: [] })
-      return
-    }
-    const ctrl = new AbortController()
-    const id = setTimeout(() => {
-      setOnline((o) => ({ ...o, loading: true, error: false }))
-      searchOff(query, { localFirst: true, signal: ctrl.signal })
-        .then((results) => setOnline({ loading: false, results: results.slice(0, 25), for: query }))
-        .catch(() => !ctrl.signal.aborted && setOnline({ loading: false, results: [], error: true }))
-    }, 450)
-    return () => {
-      clearTimeout(id)
-      ctrl.abort()
-    }
-  }, [query, isBarcode])
+  const online = useOnlineSearch(query)
+  const anyLoading = online.off.loading || online.dsld.loading || online.usda.loading
+  const anyOnline = online.off.results.length + online.dsld.results.length + online.usda.results.length > 0
 
   // Favourites first, then recent — one list.
   const mine = useMemo(() => {
@@ -260,13 +232,8 @@ function Home({ q, setQ, go, list }: { q: string; setQ: (s: string) => void; go:
             </Section>
           )}
           {list(local, t('macauDb'))}
-          {online.results.length > 0 && list(online.results, t('onlineDb'))}
-          {online.loading && (
-            <p className="section-foot text-2 mx-4 mt-4 flex items-center gap-2">
-              <Loader2 size={14} className="animate-spin" /> {t('searching')}
-            </p>
-          )}
-          {!online.loading && !local.length && !online.results.length && (online.for === query || online.error) && (
+          <OnlineSections results={online} render={(foods, title) => list(foods, title)} />
+          {!anyLoading && !local.length && !anyOnline && query.length >= 2 && !isBarcode && (
             <p className="section-foot mx-4 mt-6 text-center">{t('noResults')}</p>
           )}
           <p className="section-foot mx-4 mt-6 text-center">

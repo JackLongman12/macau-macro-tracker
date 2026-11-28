@@ -15,6 +15,10 @@ interface State {
   weights: WeightEntry[]
   /** Health Connect / Apple Health linked: active kcal burned is added to the budget */
   healthOn: boolean
+  /** online databases switched on/off */
+  sources: { off: boolean; dsld: boolean; usda: boolean }
+  /** optional personal USDA FoodData Central key (free; raises the search limit) */
+  usdaKey?: string
   /** active kcal burned per day, from the health app */
   burned: Record<string, number>
   customFoods: Food[]
@@ -34,6 +38,8 @@ interface State {
   copyDay: (from: string, to: string) => void
   logWeight: (date: string, kg: number) => void
   setHealthOn: (on: boolean) => void
+  setSource: (id: 'off' | 'dsld' | 'usda', on: boolean) => void
+  setUsdaKey: (k: string) => void
   setBurned: (date: string, kcal: number) => void
   upsertCustomFood: (f: Food) => void
   removeCustomFood: (id: string) => void
@@ -73,6 +79,7 @@ const initial = () => ({
   diary: {},
   weights: [],
   healthOn: false,
+  sources: { off: true, dsld: true, usda: true },
   burned: {},
   customFoods: [],
   recent: [],
@@ -120,6 +127,8 @@ export const useStore = create<State>()(
           return { weights, profile: s.profile && isLatest ? { ...s.profile, weightKg: kg } : s.profile }
         }),
       setHealthOn: (healthOn) => set({ healthOn }),
+      setSource: (id, on) => set((s) => ({ sources: { ...s.sources, [id]: on } })),
+      setUsdaKey: (usdaKey) => set({ usdaKey }),
       setBurned: (date, kcal) => set((s) => (s.burned[date] === kcal ? {} : { burned: { ...s.burned, [date]: kcal } })),
       upsertCustomFood: (f) =>
         set((s) => {

@@ -25,7 +25,7 @@ export interface Serving {
   amount: number
 }
 
-export type FoodSource = 'macau' | 'off' | 'custom'
+export type FoodSource = 'macau' | 'off' | 'usda' | 'dsld' | 'custom'
 
 export type Category =
   | 'macanese'
@@ -64,6 +64,8 @@ export interface Food {
   estimate?: boolean
   /** store ids where it's sold (see data/stores.ts) */
   stores?: string[]
+  /** logged per serving only (capsules, tablets) — no gram option */
+  servingOnly?: boolean
   /** home-cooked dish built from ingredients */
   recipe?: Recipe
 }
@@ -96,8 +98,10 @@ export interface Profile {
   rate: number
   /** optional manual override */
   kcalOverride?: number
-  /** macro split in % of calories */
+  /** fat as % of calories (split.fat); protein/carbs % are legacy and unused */
   split: { protein: number; carbs: number; fat: number }
+  /** protein target in grams per lb of body weight (0.6–0.8 is enough for most people) */
+  proteinPerLb?: number
 }
 
 export interface RecipeItem {

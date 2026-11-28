@@ -51,7 +51,7 @@ export function FoodDetail({
   const units = useMemo<Unit[]>(
     () => [
       ...food.servings.map((s, i) => ({ key: 's' + i, label: nameOf(s.label, lang), amount: s.amount })),
-      { key: 'g', label: food.unit, amount: 1, grams: true },
+      ...(food.servingOnly ? [] : [{ key: 'g', label: food.unit, amount: 1, grams: true }]),
     ],
     [food, lang],
   )
@@ -163,7 +163,7 @@ export function FoodDetail({
             <Plus size={22} />
           </button>
         </div>
-        {!unit.grams && (
+        {!unit.grams && !food.servingOnly && (
           <p className="section-foot mx-4">
             = {fmt(amount)} {food.unit}
           </p>
