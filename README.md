@@ -44,6 +44,22 @@ cd android && ./gradlew assembleDebug
 # -> android/app/build/outputs/apk/debug/app-debug.apk
 ```
 
+### Auto-update
+
+On launch, the Android app checks this repo's latest GitHub release. If the release has a newer version, the app offers to download and install it. Settings → Version also has "Check for updates".
+
+To publish an update from the PC that holds the signing key:
+
+```bash
+npm run release -- patch "What changed"   # or minor / major / 1.2.3
+```
+
+This bumps the version in `package.json` (Android reads its version from there) and builds a **signed** APK. Then it commits, tags, pushes and creates a GitHub release with the APK attached.
+
+> **Keep `android/release.keystore` and `android/keystore.properties` backed up.** They are git-ignored. Every update must be signed with the same key, or Android will refuse to install it over the existing app.
+
+There's also an optional cloud build (`.github/workflows/android-release.yml`). To use it, add the key as repo secrets: `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD`.
+
 The Android app is the same web app running inside a Capacitor shell. Food lookups and label OCR need an internet connection; your diary works offline.
 
 ## Data notes
