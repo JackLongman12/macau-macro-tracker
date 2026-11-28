@@ -44,7 +44,7 @@ copyFileSync('android/app/build/outputs/apk/release/app-release.apk', apk)
 
 run('git add -A')
 run(`git commit -m "Release ${tag}" --allow-empty --quiet`)
-run(`git tag ${tag}`)
+run(`git tag -a ${tag} -m "Release ${tag}"`) // annotated, so --follow-tags pushes it
 run('git push --follow-tags')
 run(`gh release create ${tag} "${apk}" --title "Macau Macros ${tag}" --notes ${JSON.stringify(notes || `Macau Macros ${tag}`)}`)
 console.log(`\nPublished ${tag}. Installed apps will offer this update on next launch.`)
