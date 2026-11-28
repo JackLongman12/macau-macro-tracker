@@ -174,6 +174,12 @@ const dict = {
   checkUpdates: { en: 'Check for updates', zh: '檢查更新', pt: 'Procurar atualizações' },
   upToDate: { en: 'You have the latest version', zh: '已是最新版本', pt: 'Tem a versão mais recente' },
   checking: { en: 'Checking…', zh: '檢查中…', pt: 'A verificar…' },
+  howMuch: { en: 'How much', zh: '份量', pt: 'Quantidade' },
+  inGrams: { en: 'Grams', zh: '克', pt: 'Gramas' },
+  inMl: { en: 'ml', zh: '毫升', pt: 'ml' },
+  moreNutrition: { en: 'More nutrition info', zh: '更多營養資料', pt: 'Mais informação' },
+  removeFromDiary: { en: 'Remove from diary', zh: '從日記移除', pt: 'Remover do diário' },
+  addTo: { en: 'Add to', zh: '加入', pt: 'Adicionar ao' },
 } satisfies Record<string, Record<Lang, string>>
 
 export type TKey = keyof typeof dict
