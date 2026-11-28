@@ -9,6 +9,7 @@ import { CATEGORY_META, MACAU_FOODS } from '../data/macauFoods'
 import { STORES, STORE_TYPE_META } from '../data/stores'
 import { FoodDetail, defaultMeal } from './FoodDetail'
 import { FoodForm } from './FoodForm'
+import { RecipeBuilder } from './RecipeBuilder'
 import { FoodRow, NavRow, NumberRow, Section, Sheet, TextRow } from './ui'
 const Scanner = lazy(() => import('./Scanner').then((m) => ({ default: m.Scanner })))
 
@@ -23,8 +24,9 @@ type View =
   | { kind: 'category'; id: string }
   | { kind: 'store'; id: string }
   | { kind: 'quick' }
+  | { kind: 'recipe' }
 
-export function AddFood({ open, onClose, date, meal }: { open: boolean; onClose: () => void; date: string; meal?: Meal }) {
+export function AddFood({ open, onClose, date, meal, scan }: { open: boolean; onClose: () => void; date: string; meal?: Meal; scan?: boolean }) {
   const t = useT()
   const lang = useLang()
   const [view, setView] = useState<View>({ kind: 'home' })
@@ -43,9 +45,13 @@ export function AddFood({ open, onClose, date, meal }: { open: boolean; onClose:
       setStack([])
       setQ('')
       setAdded(null)
-      setView({ kind: 'home' })
+      // opened from the Scan button: go straight to the camera; Back returns to search
+      if (scan) {
+        setStack([{ kind: 'home' }])
+        setView({ kind: 'scan' })
+      } else setView({ kind: 'home' })
     }
-  }, [open])
+  }, [open, scan])
 
   const go = (v: View) => {
     setStack((s) => [...s, view])
@@ -102,6 +108,8 @@ export function AddFood({ open, onClose, date, meal }: { open: boolean; onClose:
         return t('notFound')
       case 'quick':
         return t('quickAdd')
+      case 'recipe':
+        return t('makeRecipe')
       case 'browse':
         return t('browse')
       case 'category':
@@ -161,6 +169,14 @@ export function AddFood({ open, onClose, date, meal }: { open: boolean; onClose:
       {view.kind === 'browse' && <Browse go={go} />}
       {view.kind === 'category' && list([...customFoods, ...MACAU_FOODS].filter((f) => f.category === view.id))}
       {view.kind === 'store' && list(foodsForStore(view.id, customFoods))}
+      {view.kind === 'recipe' && (
+        <RecipeBuilder
+          onSave={(f) => {
+            upsertCustom(f)
+            setView({ kind: 'detail', food: f })
+          }}
+        />
+      )}
       {view.kind === 'quick' && <QuickAdd onAdd={(f) => add(f, targetMeal, 100, t('quickAdd'))} />}
     </Sheet>
   )
@@ -271,6 +287,7 @@ function Home({ q, setQ, go, list }: { q: string; setQ: (s: string) => void; go:
           {mine.length > 0 ? list(mine, t('recent')) : null}
 
           <Section>
+            <NavRow label={t('makeRecipe')} detail={t('makeRecipeHint')} onClick={() => go({ kind: 'recipe' })} />
             <NavRow label={t('browseMacau')} onClick={() => go({ kind: 'browse' })} />
             <NavRow label={t('quickAdd')} detail={t('quickAddHint')} onClick={() => go({ kind: 'quick' })} />
             <NavRow label={t('createFood')} onClick={() => go({ kind: 'create' })} />

@@ -1,4 +1,5 @@
 import type { Category, Food, Nutrients } from '../types'
+import { INGREDIENTS } from './ingredients'
 
 /**
  * Curated database of food eaten & sold in Macau.
@@ -185,7 +186,7 @@ const R: Row[] = [
 
 const round = (n: number) => Math.round(n * 10) / 10
 
-export const MACAU_FOODS: Food[] = R.map(
+const DISHES: Food[] = R.map(
   ([id, en, zh, pt, category, sEn, sZh, g, kcal, p, c, f, extra = {}, aliases = [], where, unit, brand]) => {
     const k = 100 / g
     const per100: Nutrients = { kcal: Math.round(kcal * k), protein: round(p * k), carbs: round(c * k), fat: round(f * k) }
@@ -206,6 +207,9 @@ export const MACAU_FOODS: Food[] = R.map(
   },
 )
 
+/** Everything built in: Macau dishes & products, plus raw cooking ingredients. */
+export const MACAU_FOODS: Food[] = [...DISHES, ...INGREDIENTS]
+
 export const CATEGORY_META: Record<string, { emoji: string; en: string; zh: string; pt: string }> = {
   macanese: { emoji: '🪷', en: 'Macanese & Portuguese', zh: '土生葡菜', pt: 'Macaense e português' },
   souvenir: { emoji: '🍪', en: 'Souvenir snacks', zh: '手信', pt: 'Lembranças' },
@@ -221,5 +225,7 @@ export const CATEGORY_META: Record<string, { emoji: string; en: string; zh: stri
   packaged: { emoji: '🛒', en: 'Supermarket', zh: '超市貨品', pt: 'Supermercado' },
   staples: { emoji: '🥚', en: 'Staples', zh: '主食／食材', pt: 'Básicos' },
   fruit: { emoji: '🥭', en: 'Fruit', zh: '水果', pt: 'Fruta' },
+  ingredients: { emoji: '🧄', en: 'Raw ingredients', zh: '生食材', pt: 'Ingredientes crus' },
+  recipe: { emoji: '🍲', en: 'My recipes', zh: '我的食譜', pt: 'As minhas receitas' },
   other: { emoji: '🍽️', en: 'Other', zh: '其他', pt: 'Outros' },
 }

@@ -6,6 +6,7 @@ import { useT } from '../lib/i18n'
 import { useStore } from '../lib/store'
 import { LangSwitch, ProfileForm } from './ProfileForm'
 import { FoodForm } from './FoodForm'
+import { RecipeBuilder } from './RecipeBuilder'
 import { HealthSection } from './HealthSection'
 import { FoodRow, NavRow, Section, Sheet } from './ui'
 
@@ -126,13 +127,23 @@ function MyFoodsSheet({ open, onClose }: { open: boolean; onClose: () => void })
     <Sheet open={open} onClose={editing ? () => setEditing(null) : onClose} onBack={editing ? () => setEditing(null) : undefined} title={editing ? t('edit') : t('foods')}>
       {editing ? (
         <>
-          <FoodForm
-            initial={editing}
-            onSave={(f) => {
-              upsert(f)
-              setEditing(null)
-            }}
-          />
+          {editing.recipe ? (
+            <RecipeBuilder
+              initial={editing}
+              onSave={(f) => {
+                upsert(f)
+                setEditing(null)
+              }}
+            />
+          ) : (
+            <FoodForm
+              initial={editing}
+              onSave={(f) => {
+                upsert(f)
+                setEditing(null)
+              }}
+            />
+          )}
           <button
             className="text-bad mx-4 -mt-4 mb-10 block text-[17px]"
             onClick={() => {

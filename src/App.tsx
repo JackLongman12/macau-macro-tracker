@@ -1,7 +1,7 @@
 import { Suspense, lazy, useEffect, useRef, useState } from 'react'
 import { Capacitor } from '@capacitor/core'
 import { App as CapApp } from '@capacitor/app'
-import { BookOpen, ChartColumn, CirclePlus, Settings as SettingsIcon } from 'lucide-react'
+import { BookOpen, ChartColumn, ScanBarcode, Settings as SettingsIcon } from 'lucide-react'
 import type { Meal } from './types'
 import { useT } from './lib/i18n'
 import { useStore } from './lib/store'
@@ -22,7 +22,7 @@ export default function App() {
   const date = useStore((s) => s.selectedDate)
   const lang = useStore((s) => s.lang)
   const [tab, setTab] = useState<Tab>('diary')
-  const [add, setAdd] = useState<{ open: boolean; meal?: Meal }>({ open: false })
+  const [add, setAdd] = useState<{ open: boolean; meal?: Meal; scan?: boolean }>({ open: false })
 
   useEffect(() => {
     window.scrollTo(0, 0)
@@ -77,14 +77,14 @@ export default function App() {
       <nav className="bg-bar border-sep pb-safe fixed inset-x-0 bottom-0 z-40 mx-auto max-w-lg border-t backdrop-blur-xl">
         <div className="flex">
           <Item id="diary" icon={BookOpen} label={t('diary')} />
-          <Item icon={CirclePlus} label={t('add')} onClick={() => setAdd({ open: true })} />
+          <Item icon={ScanBarcode} label={t('scan')} onClick={() => setAdd({ open: true, scan: true })} />
           <Item id="stats" icon={ChartColumn} label={t('stats')} />
           <Item id="settings" icon={SettingsIcon} label={t('settings')} />
         </div>
       </nav>
 
       <UpdatePrompt />
-      <AddFood open={add.open} onClose={() => setAdd({ open: false })} date={date} meal={add.meal} />
+      <AddFood open={add.open} onClose={() => setAdd({ open: false })} date={date} meal={add.meal} scan={add.scan} />
     </div>
   )
 }

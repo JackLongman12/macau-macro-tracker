@@ -166,6 +166,22 @@ const dict = {
   healthInstall: { en: 'Install Health Connect', zh: '安裝 Health Connect', pt: 'Instalar o Health Connect' },
   healthDenied: { en: 'Permission wasn’t granted. You can allow “Active calories burned” in Health Connect.', zh: '未獲授權。可在 Health Connect 允許「活動消耗的卡路里」。', pt: 'Permissão não concedida. Pode permitir no Health Connect.' },
   healthWebOnly: { en: 'Available in the Android app.', zh: '只限 Android App。', pt: 'Disponível na app Android.' },
+  makeRecipe: { en: 'Cooked it yourself?', zh: '自己煮？', pt: 'Cozinhou em casa?' },
+  makeRecipeHint: { en: 'Recipe', zh: '食譜', pt: 'Receita' },
+  recipeNamePh: { en: 'Dish name, e.g. Mum’s curry chicken', zh: '菜式名稱，例如：媽媽咖喱雞', pt: 'Nome do prato' },
+  ingredients: { en: 'Ingredients (raw)', zh: '材料（生）', pt: 'Ingredientes (crus)' },
+  addIngredient: { en: 'Add ingredient', zh: '加入材料', pt: 'Adicionar ingrediente' },
+  recipeHint: { en: 'Add everything that went into the pot, weighed raw. Oil and sauces count too.', zh: '加入煮呢味餸用嘅所有材料（生重），油同醬料都要計。', pt: 'Adicione tudo o que foi para a panela, pesado cru. Óleo e molhos também contam.' },
+  makesServings: { en: 'Makes how many servings?', zh: '可分幾份？', pt: 'Quantas porções?' },
+  wholePot: { en: 'Whole pot', zh: '成煲', pt: 'Panela inteira' },
+  raw: { en: 'raw', zh: '生重', pt: 'cru' },
+  cookedWeight: { en: 'Cooked dish weight', zh: '煮好後總重量', pt: 'Peso do prato cozinhado' },
+  cookedWeightFoot: { en: 'Optional. Weigh the finished dish and you can log it by grams later.', zh: '可選。秤咗煮好後嘅重量，之後就可以按克數記錄。', pt: 'Opcional. Pese o prato pronto para registar por gramas.' },
+  saveRecipe: { en: 'Save recipe', zh: '儲存食譜', pt: 'Guardar receita' },
+  ingredientSearchPh: { en: 'Search ingredient', zh: '搜尋材料', pt: 'Pesquisar ingrediente' },
+  ingredientPickHint: { en: 'Search, e.g. “chicken thigh”, “rice”, “oil” — or scan a package.', zh: '搜尋，例如「雞髀」、「米」、「油」，或掃描包裝條碼。', pt: 'Pesquise, p. ex. “frango”, “arroz”, “óleo” — ou leia o código.' },
+  ingredientNotFound: { en: 'Try searching for it by name instead.', zh: '試下用名稱搜尋。', pt: 'Tente pesquisar pelo nome.' },
+  remove: { en: 'Remove', zh: '移除', pt: 'Remover' },
 } satisfies Record<string, Record<Lang, string>>
 
 export type TKey = keyof typeof dict

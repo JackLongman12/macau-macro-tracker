@@ -41,6 +41,8 @@ export type Category =
   | 'packaged'
   | 'staples'
   | 'fruit'
+  | 'ingredients'
+  | 'recipe'
   | 'other'
 
 export interface Food {
@@ -61,6 +63,8 @@ export interface Food {
   estimate?: boolean
   /** store ids where it's sold (see data/stores.ts) */
   stores?: string[]
+  /** home-cooked dish built from ingredients */
+  recipe?: Recipe
 }
 
 export type Meal = 'breakfast' | 'lunch' | 'dinner' | 'snacks'
@@ -93,4 +97,18 @@ export interface Profile {
   kcalOverride?: number
   /** macro split in % of calories */
   split: { protein: number; carbs: number; fat: number }
+}
+
+export interface RecipeItem {
+  food: Food
+  /** grams / ml used in the whole recipe */
+  amount: number
+}
+
+export interface Recipe {
+  items: RecipeItem[]
+  /** how many portions the whole pot makes */
+  servings: number
+  /** optional: weight of the finished dish, so you can log grams of cooked food */
+  cookedWeight?: number
 }
