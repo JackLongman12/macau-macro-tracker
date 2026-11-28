@@ -11,7 +11,7 @@
  * Needs: JDK 21, Android SDK, gh CLI logged in, android/keystore.properties + keystore.
  */
 import { execSync } from 'node:child_process'
-import { copyFileSync, existsSync, mkdirSync, readFileSync } from 'node:fs'
+import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { homedir } from 'node:os'
 import { join } from 'node:path'
 
@@ -46,5 +46,8 @@ run('git add -A')
 run(`git commit -m "Release ${tag}" --allow-empty --quiet`)
 run(`git tag -a ${tag} -m "Release ${tag}"`) // annotated, so --follow-tags pushes it
 run('git push --follow-tags')
-run(`gh release create ${tag} "${apk}" --title "Macau Macros ${tag}" --notes ${JSON.stringify(notes || `Macau Macros ${tag}`)}`)
+// notes go through a file: multi-line --notes gets cut off by the Windows shell
+const notesFile = join('release', `notes-${tag}.md`)
+writeFileSync(notesFile, notes || `Macau Macros ${tag}`)
+run(`gh release create ${tag} "${apk}" --title "Macau Macros ${tag}" --notes-file "${notesFile}"`)
 console.log(`\nPublished ${tag}. Installed apps will offer this update on next launch.`)
