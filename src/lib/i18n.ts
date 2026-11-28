@@ -154,6 +154,18 @@ const dict = {
   valuesPer: { en: 'Values on the label are per', zh: '標籤數值為每', pt: 'Valores do rótulo por' },
   oneServing: { en: '1 serving', zh: '1份', pt: '1 porção' },
   ocrFailed: { en: 'Couldn’t read the label. Try a sharper, closer photo, or type the numbers.', zh: '讀取失敗，請影得近啲、清楚啲，或者手動輸入。', pt: 'Não foi possível ler. Tire uma foto mais nítida ou escreva os valores.' },
+  burned: { en: 'burned', zh: '消耗', pt: 'gastas' },
+  healthTitle: { en: 'Watch & health apps', zh: '手錶及健康 App', pt: 'Relógio e apps de saúde' },
+  healthConnect: { en: 'Connect Health Connect', zh: '連接 Health Connect', pt: 'Ligar ao Health Connect' },
+  healthConnected: { en: 'Connected', zh: '已連接', pt: 'Ligado' },
+  healthToday: { en: 'Burned today', zh: '今日消耗', pt: 'Gastas hoje' },
+  healthManage: { en: 'Manage in Health Connect', zh: '在 Health Connect 管理', pt: 'Gerir no Health Connect' },
+  healthDisconnect: { en: 'Stop using burned calories', zh: '停止計入消耗卡路里', pt: 'Deixar de usar calorias gastas' },
+  healthFoot: { en: 'Reads calories burned from your watch or fitness app (Samsung Health, Google Fit, Fitbit, Garmin…) and adds them to your daily budget. Your goal then assumes a desk-job day, so activity isn’t counted twice.', zh: '從手錶或健身 App（Samsung Health、Google Fit、Fitbit、Garmin 等）讀取消耗的卡路里，並加入每日預算。屆時目標會以久坐日計算，避免重複計算活動量。', pt: 'Lê as calorias gastas do relógio ou app de fitness e soma-as ao orçamento diário. A meta passa a assumir um dia sedentário, para não contar a atividade duas vezes.' },
+  healthUnavailable: { en: 'Health Connect isn’t installed on this phone.', zh: '此手機未安裝 Health Connect。', pt: 'O Health Connect não está instalado.' },
+  healthInstall: { en: 'Install Health Connect', zh: '安裝 Health Connect', pt: 'Instalar o Health Connect' },
+  healthDenied: { en: 'Permission wasn’t granted. You can allow “Active calories burned” in Health Connect.', zh: '未獲授權。可在 Health Connect 允許「活動消耗的卡路里」。', pt: 'Permissão não concedida. Pode permitir no Health Connect.' },
+  healthWebOnly: { en: 'Available in the Android app.', zh: '只限 Android App。', pt: 'Disponível na app Android.' },
 } satisfies Record<string, Record<Lang, string>>
 
 export type TKey = keyof typeof dict

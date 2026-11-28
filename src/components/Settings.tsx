@@ -6,6 +6,7 @@ import { useT } from '../lib/i18n'
 import { useStore } from '../lib/store'
 import { LangSwitch, ProfileForm } from './ProfileForm'
 import { FoodForm } from './FoodForm'
+import { HealthSection } from './HealthSection'
 import { FoodRow, NavRow, Section, Sheet } from './ui'
 
 function downloadJson(name: string, data: unknown) {
@@ -39,11 +40,11 @@ export function Settings() {
   }
 
   const exportAll = () => {
-    const { diary, weights, customFoods, favourites, recent, profile, lang, offCache } = useStore.getState()
+    const { diary, weights, customFoods, favourites, recent, profile, lang, offCache, healthOn } = useStore.getState()
     downloadJson(`macau-macros-backup-${new Date().toISOString().slice(0, 10)}.json`, {
       kind: 'macau-macros-backup',
       version: 1,
-      data: { diary, weights, customFoods, favourites, recent, profile, lang, offCache },
+      data: { diary, weights, customFoods, favourites, recent, profile, lang, offCache, healthOn },
     })
   }
 
@@ -56,6 +57,8 @@ export function Settings() {
       </div>
 
       <ProfileForm key={JSON.stringify(profile)} initial={profile} cta={t('save')} onSave={setProfile} />
+
+      <HealthSection />
 
       <Section>
         <NavRow label={t('foods')} detail={customFoods.length || undefined} onClick={() => setFoodsOpen(true)} />

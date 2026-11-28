@@ -1,9 +1,10 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { ChevronLeft, ChevronRight, Plus } from 'lucide-react'
 import type { Entry, Meal } from '../types'
 import { nameOf, useLang, useT } from '../lib/i18n'
 import { shiftISO, todayISO, useStore } from '../lib/store'
-import { entryNutrients, fmt, macroGoals, totals } from '../lib/nutrition'
+import { dailyBudget, entryNutrients, fmt, macroGoals, totals } from '../lib/nutrition'
+import { activeCaloriesOn } from '../lib/health'
 import { FoodDetail, MEALS } from './FoodDetail'
 import { ProgressBar, Sheet } from './ui'
 
@@ -30,11 +31,25 @@ export function Diary({ onAdd }: { onAdd: (meal?: Meal) => void }) {
   const label = useDateLabel(date)
   const today = todayISO()
   const [editing, setEditing] = useState<Entry | null>(null)
+  const healthOn = useStore((s) => s.healthOn)
+  const burnedToday = useStore((s) => s.burned[date]) ?? 0
+  const setBurned = useStore((s) => s.setBurned)
 
-  const goals = macroGoals(profile)
+  // Pull calories burned from the health app when the day changes or the app comes back to the front.
+  useEffect(() => {
+    if (!healthOn) return
+    const refresh = () => activeCaloriesOn(date).then((k) => setBurned(date, k)).catch(() => {})
+    refresh()
+    const onVisible = () => document.visibilityState === 'visible' && refresh()
+    document.addEventListener('visibilitychange', onVisible)
+    return () => document.removeEventListener('visibilitychange', onVisible)
+  }, [healthOn, date, setBurned])
+
+  const budget = dailyBudget(profile, burnedToday, healthOn)
+  const goals = macroGoals(profile, budget.total)
   const tot = totals(entries)
   const eaten = Math.round(tot.kcal)
-  const left = goals.kcal - eaten
+  const left = budget.total - eaten
 
   return (
     <div className="pb-24">
@@ -61,14 +76,15 @@ export function Diary({ onAdd }: { onAdd: (meal?: Meal) => void }) {
           <span className="text-2 text-[17px]">{left < 0 ? t('kcalOver') : t('kcalLeft')}</span>
         </div>
         <div className="mt-4">
-          <ProgressBar value={eaten} max={goals.kcal} color="var(--color-accent)" />
+          <ProgressBar value={eaten} max={budget.total} color="var(--color-accent)" />
         </div>
         <div className="text-2 mt-1.5 flex justify-between text-[13px] tabular-nums">
           <span>
             {eaten.toLocaleString()} {t('eaten')}
           </span>
           <span>
-            {t('goal')} {goals.kcal.toLocaleString()}
+            {t('goal')} {budget.base.toLocaleString()}
+            {healthOn && <span className="text-good"> + {budget.burned.toLocaleString()} {t('burned')}</span>}
           </span>
         </div>
         <div className="border-sep mt-4 grid grid-cols-3 gap-3 border-t pt-3">

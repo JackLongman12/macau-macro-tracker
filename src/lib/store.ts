@@ -12,6 +12,10 @@ interface State {
   profile: Profile | null
   diary: Record<string, Entry[]>
   weights: WeightEntry[]
+  /** Health Connect / Apple Health linked: active kcal burned is added to the budget */
+  healthOn: boolean
+  /** active kcal burned per day, from the health app */
+  burned: Record<string, number>
   customFoods: Food[]
   recent: Food[]
   favourites: string[]
@@ -27,6 +31,8 @@ interface State {
   removeEntry: (date: string, id: string) => void
   copyDay: (from: string, to: string) => void
   logWeight: (date: string, kg: number) => void
+  setHealthOn: (on: boolean) => void
+  setBurned: (date: string, kcal: number) => void
   upsertCustomFood: (f: Food) => void
   removeCustomFood: (id: string) => void
   toggleFavourite: (id: string) => void
@@ -63,6 +69,8 @@ const initial = () => ({
   profile: null,
   diary: {},
   weights: [],
+  healthOn: false,
+  burned: {},
   customFoods: [],
   recent: [],
   favourites: [],
@@ -107,6 +115,8 @@ export const useStore = create<State>()(
           const isLatest = weights.at(-1)?.date === date
           return { weights, profile: s.profile && isLatest ? { ...s.profile, weightKg: kg } : s.profile }
         }),
+      setHealthOn: (healthOn) => set({ healthOn }),
+      setBurned: (date, kcal) => set((s) => (s.burned[date] === kcal ? {} : { burned: { ...s.burned, [date]: kcal } })),
       upsertCustomFood: (f) =>
         set((s) => {
           const exists = s.customFoods.some((c) => c.id === f.id)

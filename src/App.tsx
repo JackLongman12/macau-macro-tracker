@@ -10,6 +10,7 @@ import { Diary } from './components/Diary'
 import { backStack } from './components/ui'
 import { AddFood } from './components/AddFood'
 import { UpdatePrompt } from './components/UpdatePrompt'
+import { isHealthAuthorized } from './lib/health'
 const Stats = lazy(() => import('./components/Stats').then((m) => ({ default: m.Stats })))
 import { Settings } from './components/Settings'
 
@@ -42,6 +43,11 @@ export default function App() {
     return () => {
       sub.then((s) => s.remove())
     }
+  }, [])
+  // If access was revoked in Health Connect, stop adding burned calories.
+  useEffect(() => {
+    if (!Capacitor.isNativePlatform() || !useStore.getState().healthOn) return
+    isHealthAuthorized().then((ok) => !ok && useStore.getState().setHealthOn(false))
   }, [])
   const tabRef = useRef(tab)
   tabRef.current = tab

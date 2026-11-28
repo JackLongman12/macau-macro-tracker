@@ -19,8 +19,18 @@ export function calorieGoal(p: Profile) {
   return Math.round(Math.max(floor, tdee(p) + delta) / 10) * 10
 }
 
-export function macroGoals(p: Profile) {
-  const kcal = calorieGoal(p)
+/**
+ * Today's calorie budget. With a watch/health app linked, the base goal assumes a desk-job day
+ * and the calories you actually burned are added on top (so activity isn't counted twice).
+ */
+export function dailyBudget(p: Profile, burned = 0, healthOn = false) {
+  if (!healthOn) return { base: calorieGoal(p), burned: 0, total: calorieGoal(p) }
+  const base = p.kcalOverride ? Math.round(p.kcalOverride) : calorieGoal({ ...p, activity: 'sedentary' })
+  return { base, burned, total: base + burned }
+}
+
+export function macroGoals(p: Profile, kcalTotal?: number) {
+  const kcal = kcalTotal ?? calorieGoal(p)
   return {
     kcal,
     protein: Math.round((kcal * p.split.protein) / 100 / 4),
