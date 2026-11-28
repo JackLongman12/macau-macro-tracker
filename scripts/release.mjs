@@ -36,14 +36,14 @@ const tag = `v${version}`
 
 run('npm run build')
 run('npx cap sync android')
-run(process.platform === 'win32' ? 'gradlew.bat assembleRelease' : './gradlew assembleRelease', { cwd: 'android', env })
+run(process.platform === 'win32' ? '.\\gradlew.bat assembleRelease' : './gradlew assembleRelease', { cwd: 'android', env })
 
 mkdirSync('release', { recursive: true })
 const apk = `release/macau-macros-${tag}.apk`
 copyFileSync('android/app/build/outputs/apk/release/app-release.apk', apk)
 
 run('git add -A')
-run(`git commit -m "Release ${tag}" --allow-empty`)
+run(`git commit -m "Release ${tag}" --allow-empty --quiet`)
 run(`git tag ${tag}`)
 run('git push --follow-tags')
 run(`gh release create ${tag} "${apk}" --title "Macau Macros ${tag}" --notes ${JSON.stringify(notes || `Macau Macros ${tag}`)}`)
