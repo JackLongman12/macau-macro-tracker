@@ -6,7 +6,7 @@ const config: CapacitorConfig = {
   webDir: 'dist',
   android: {
     // keep the status bar area matching the app background
-    backgroundColor: '#f2f2f7',
+    backgroundColor: '#0c0c0d',
   },
 }
 

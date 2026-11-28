@@ -95,7 +95,7 @@ export function FoodDetail({
         <div className="flex items-start gap-3 px-4 pt-4">
           {food.image && <img src={food.image} alt="" className="h-12 w-12 rounded-md bg-white object-contain" onError={(e) => (e.currentTarget.style.display = 'none')} />}
           <div className="min-w-0 flex-1">
-            <div className="text-[22px] leading-tight font-bold">{nameOf(food.name, lang)}</div>
+            <div className="head text-[24px] leading-tight">{nameOf(food.name, lang)}</div>
             <div className="text-2 mt-0.5 text-[15px]">{[altNameOf(food.name, lang), food.brand].filter(Boolean).join(' · ')}</div>
           </div>
           <button onClick={() => toggleFav(food.id)} className="-mr-1 p-1.5" aria-label="favourite">
@@ -104,21 +104,21 @@ export function FoodDetail({
         </div>
 
         {/* Result: what you're about to log */}
-        <div className="mx-4 mt-4 rounded-2xl bg-cell px-4 py-4">
+        <div className="hero mx-4 mt-5">
           <div className="flex items-baseline gap-1.5">
-            <span className="text-[44px] leading-none font-bold tabular-nums">{fmt(n.kcal)}</span>
+            <span className="num text-[56px] leading-[0.9]">{fmt(n.kcal)}</span>
             <span className="text-2 text-[17px]">kcal</span>
           </div>
           <div className="mt-3 grid grid-cols-3 gap-2">
             {(
               [
-                ['carbs', 'var(--color-carbs)'],
-                ['protein', 'var(--color-protein)'],
-                ['fat', 'var(--color-fat)'],
+                ['carbs', 'var(--carbs)'],
+                ['protein', 'var(--protein)'],
+                ['fat', 'var(--fat)'],
               ] as const
             ).map(([k, color]) => (
               <div key={k}>
-                <div className="text-[20px] font-semibold tabular-nums">
+                <div className="num text-[24px]">
                   {fmt(n[k], 1)}
                   <span className="text-[14px] font-normal"> g</span>
                 </div>
@@ -138,28 +138,28 @@ export function FoodDetail({
             <button
               key={u.key}
               onClick={() => chooseUnit(u)}
-              className={`shrink-0 rounded-full px-4 py-2 text-[15px] font-medium ${u.key === unitKey ? 'bg-accent text-white' : 'bg-cell'}`}
+              className={`chip shrink-0 ${u.key === unitKey ? 'chip-on' : ''}`}
             >
               {u.grams ? (food.unit === 'ml' ? t('inMl') : t('inGrams')) : u.label}
             </button>
           ))}
         </div>
-        <div className="mx-4 mt-3 flex items-center gap-3 rounded-2xl bg-cell p-2">
-          <button className="bg-fill flex h-12 w-12 items-center justify-center rounded-xl active:opacity-60" onClick={() => bump(-step)} aria-label="less">
+        <div className="mx-4 mt-3 flex items-center gap-3">
+          <button className="ctl bg-fill flex h-12 w-12 items-center justify-center active:opacity-60" onClick={() => bump(-step)} aria-label="less">
             <Minus size={22} />
           </button>
           <div className="flex flex-1 items-baseline justify-center gap-1.5">
             <input
               type="number"
               inputMode="decimal"
-              className="w-24 bg-transparent text-center text-[28px] font-bold tabular-nums outline-none"
+              className="num w-24 bg-transparent text-center text-[36px] outline-none"
               value={qtyText}
               onFocus={(e) => e.currentTarget.select()}
               onChange={(e) => setQtyText(e.target.value)}
             />
             <span className="text-2 text-[15px]">{unit.grams ? food.unit : `× ${unit.label.replace(/^1\s*/, '')}`}</span>
           </div>
-          <button className="bg-fill flex h-12 w-12 items-center justify-center rounded-xl active:opacity-60" onClick={() => bump(step)} aria-label="more">
+          <button className="ctl bg-fill flex h-12 w-12 items-center justify-center active:opacity-60" onClick={() => bump(step)} aria-label="more">
             <Plus size={22} />
           </button>
         </div>
@@ -173,7 +173,7 @@ export function FoodDetail({
         <h3 className="section-title mx-4 mt-6">{t('meal')}</h3>
         <div className="mx-4 grid grid-cols-4 gap-2">
           {MEALS.map((m) => (
-            <button key={m} onClick={() => setMeal(m)} className={`truncate rounded-xl px-1 py-2.5 text-[14px] font-medium ${meal === m ? 'bg-accent text-white' : 'bg-cell'}`}>
+            <button key={m} onClick={() => setMeal(m)} className={`chip truncate !px-1 py-2.5 ${meal === m ? 'chip-on' : ''}`}>
               {t(m)}
             </button>
           ))}

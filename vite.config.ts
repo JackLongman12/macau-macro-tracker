@@ -24,8 +24,8 @@ export default defineConfig({
         name: 'Macau Macro Tracker · 澳門卡路里',
         short_name: 'MacauMacros',
         description: 'Track calories and macros for food sold in Macau',
-        theme_color: '#0f766e',
-        background_color: '#0b1210',
+        theme_color: '#0c0c0d',
+        background_color: '#0c0c0d',
         display: 'standalone',
         icons: [
           { src: 'icon.svg', sizes: 'any', type: 'image/svg+xml', purpose: 'any maskable' },

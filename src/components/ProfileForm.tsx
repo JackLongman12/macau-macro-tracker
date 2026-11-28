@@ -29,8 +29,8 @@ export function LangSwitch() {
 /** Big tappable option, used in setup. */
 function Choice({ selected, onClick, title, sub }: { selected: boolean; onClick: () => void; title: ReactNode; sub?: ReactNode }) {
   return (
-    <button onClick={onClick} className={`w-full rounded-2xl px-4 py-3.5 text-left ring-2 transition ${selected ? 'bg-cell ring-accent' : 'bg-cell ring-transparent'}`}>
-      <div className="text-[17px] font-semibold">{title}</div>
+    <button onClick={onClick} className="ctl bg-cell w-full px-4 py-3.5 text-left transition" style={{ boxShadow: selected ? 'inset 0 0 0 2px var(--accent)' : 'inset 0 0 0 1px var(--sep)' }}>
+      <div className="head text-[18px]">{title}</div>
       {sub && <div className="text-2 text-[14px]">{sub}</div>}
     </button>
   )
@@ -38,12 +38,12 @@ function Choice({ selected, onClick, title, sub }: { selected: boolean; onClick:
 
 function BigNumber({ label, value, onChange, unit }: { label: string; value: number | undefined; onChange: (v: number | undefined) => void; unit: string }) {
   return (
-    <label className="bg-cell flex items-center rounded-2xl px-4 py-3">
+    <label className="ctl bg-cell flex items-center px-4 py-3">
       <span className="flex-1 text-[17px]">{label}</span>
       <input
         type="number"
         inputMode="decimal"
-        className="w-20 bg-transparent text-right text-[22px] font-semibold tabular-nums outline-none placeholder:text-[var(--text-3)]"
+        className="num w-20 bg-transparent text-right text-[26px] outline-none placeholder:text-[var(--text-3)]"
         placeholder="–"
         value={value ?? ''}
         onFocus={(e) => e.currentTarget.select()}
@@ -133,11 +133,11 @@ export function Onboarding() {
           <div className="mb-5">
             <LangSwitch />
           </div>
-          <h1 className="text-[28px] leading-tight font-bold">{t('welcome')}</h1>
+          <h1 className="head text-[32px] leading-tight">{t('welcome')}</h1>
           <p className="text-2 mt-1 text-[15px]">{t('welcomeSub')}</p>
         </div>
       )}
-      <h2 className="mb-4 text-[22px] font-bold">{cur.title}</h2>
+      <h2 className="head mb-4 text-[22px]">{cur.title}</h2>
       <div className="flex-1">{cur.body}</div>
 
       <div className="pb-safe sticky bottom-0 pt-4 pb-4">

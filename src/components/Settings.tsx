@@ -5,6 +5,7 @@ import { checkForUpdate, currentVersion, openDownload, REPO } from '../lib/updat
 import { useT } from '../lib/i18n'
 import { useStore } from '../lib/store'
 import { LangSwitch, ProfileForm } from './ProfileForm'
+import { ThemePicker } from './ThemePicker'
 import { FoodForm } from './FoodForm'
 import { RecipeBuilder } from './RecipeBuilder'
 import { HealthSection } from './HealthSection'
@@ -51,11 +52,13 @@ export function Settings() {
 
   return (
     <div className="pt-safe pb-24">
-      <h1 className="px-4 pt-3 text-[34px] font-bold">{t('settings')}</h1>
+      <h1 className="head px-4 pt-4 text-[34px]">{t('settings')}</h1>
 
       <div className="mx-4 mt-4">
         <LangSwitch />
       </div>
+
+      <ThemePicker />
 
       <ProfileForm key={JSON.stringify(profile)} initial={profile} cta={t('save')} onSave={setProfile} />
 

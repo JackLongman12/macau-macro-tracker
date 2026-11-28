@@ -21,12 +21,18 @@ export default function App() {
   const profile = useStore((s) => s.profile)
   const date = useStore((s) => s.selectedDate)
   const lang = useStore((s) => s.lang)
+  const theme = useStore((s) => s.theme)
   const [tab, setTab] = useState<Tab>('diary')
   const [add, setAdd] = useState<{ open: boolean; meal?: Meal; scan?: boolean }>({ open: false })
 
   useEffect(() => {
     window.scrollTo(0, 0)
   }, [tab, !!profile])
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme
+    const bg = getComputedStyle(document.documentElement).getPropertyValue('--app-bg').trim()
+    document.querySelector('meta[name=theme-color]')?.setAttribute('content', bg)
+  }, [theme])
   useEffect(() => {
     document.documentElement.lang = lang === 'zh' ? 'zh-Hant' : lang
   }, [lang])
@@ -54,12 +60,14 @@ export default function App() {
 
   if (!profile) return <Onboarding />
 
-  const Item = ({ id, icon: Icon, label, onClick }: { id?: Tab; icon: typeof BookOpen; label: string; onClick?: () => void }) => {
+  const Item = ({ id, icon: Icon, label, onClick, primary }: { id?: Tab; icon: typeof BookOpen; label: string; onClick?: () => void; primary?: boolean }) => {
     const active = id && tab === id
     return (
-      <button onClick={onClick ?? (() => id && setTab(id))} className={`flex flex-1 flex-col items-center gap-0.5 pt-1.5 pb-1 text-[10px] font-medium ${active ? 'text-accent' : 'text-2'}`}>
-        <Icon size={24} strokeWidth={active ? 2.2 : 1.7} />
-        {label}
+      <button onClick={onClick ?? (() => id && setTab(id))} className="flex flex-1 flex-col items-center justify-center py-2">
+        <span className={`head flex flex-col items-center gap-0.5 text-[10px] ${primary ? 'ctl bg-accent text-on-accent px-5 py-1.5' : active ? 'text-accent' : 'text-2'}`}>
+          <Icon size={22} strokeWidth={active || primary ? 2.2 : 1.7} />
+          {label}
+        </span>
       </button>
     )
   }
@@ -77,7 +85,7 @@ export default function App() {
       <nav className="bg-bar border-sep pb-safe fixed inset-x-0 bottom-0 z-40 mx-auto max-w-lg border-t backdrop-blur-xl">
         <div className="flex">
           <Item id="diary" icon={BookOpen} label={t('diary')} />
-          <Item icon={ScanBarcode} label={t('scan')} onClick={() => setAdd({ open: true, scan: true })} />
+          <Item icon={ScanBarcode} label={t('scan')} primary onClick={() => setAdd({ open: true, scan: true })} />
           <Item id="stats" icon={ChartColumn} label={t('stats')} />
           <Item id="settings" icon={SettingsIcon} label={t('settings')} />
         </div>

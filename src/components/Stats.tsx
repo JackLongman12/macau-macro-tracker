@@ -46,7 +46,7 @@ export function Stats() {
 
   return (
     <div className="pt-safe pb-24">
-      <h1 className="px-4 pt-3 text-[34px] font-bold">{t('stats')}</h1>
+      <h1 className="head px-4 pt-4 text-[34px]">{t('stats')}</h1>
 
       <div className="mx-4 mt-3">
         <Segmented value={range} onChange={setRange} options={[{ value: '7', label: t('last7') }, { value: '30', label: t('last30') }]} />
@@ -57,7 +57,7 @@ export function Stats() {
           <div className="flex items-baseline gap-6">
             <div>
               <div className="text-2 text-[13px]">{t('avgDay')}</div>
-              <div className="text-[28px] font-bold tabular-nums">
+              <div className="num text-[34px]">
                 {fmt(avg('kcal'))} <span className="text-2 text-[15px] font-normal">kcal</span>
               </div>
             </div>
@@ -73,8 +73,8 @@ export function Stats() {
                 <XAxis dataKey="label" tick={axis} tickLine={false} axisLine={false} interval={range === '30' ? 4 : 0} />
                 <YAxis tick={axis} tickLine={false} axisLine={false} />
                 <Tooltip cursor={{ fill: 'var(--fill)' }} contentStyle={tooltip} />
-                <ReferenceLine y={goals.kcal} stroke="var(--color-good)" strokeDasharray="4 3" />
-                <Bar dataKey="kcal" fill="var(--color-accent)" radius={[3, 3, 0, 0]} maxBarSize={28} />
+                <ReferenceLine y={goals.kcal} stroke="var(--good)" strokeDasharray="4 3" />
+                <Bar dataKey="kcal" fill="var(--accent)" radius={[3, 3, 0, 0]} maxBarSize={28} />
               </BarChart>
             </ResponsiveContainer>
           </div>
@@ -90,7 +90,7 @@ export function Stats() {
                 <XAxis dataKey="label" tick={axis} tickLine={false} axisLine={false} />
                 <YAxis domain={['dataMin - 1', 'dataMax + 1']} tick={axis} tickLine={false} axisLine={false} />
                 <Tooltip contentStyle={tooltip} />
-                <Line type="monotone" dataKey="kg" stroke="var(--color-accent)" strokeWidth={2} dot={{ r: 2.5 }} />
+                <Line type="monotone" dataKey="kg" stroke="var(--accent)" strokeWidth={2} dot={{ r: 2.5 }} />
               </LineChart>
             </ResponsiveContainer>
           </div>

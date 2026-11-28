@@ -170,7 +170,7 @@ export function FoodForm({ initial, barcode, onSave }: { initial?: Food; barcode
               <button
                 key={s.id}
                 onClick={() => setStores((x) => (on ? x.filter((i) => i !== s.id) : [...x, s.id]))}
-                className={`rounded-full px-3 py-1.5 text-[14px] ${on ? 'bg-accent text-white' : 'bg-cell'}`}
+                className={`chip ${on ? 'chip-on' : ''}`}
               >
                 {nameOf(s.name, lang)}
               </button>

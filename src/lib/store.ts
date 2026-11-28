@@ -1,6 +1,6 @@
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
-import type { Entry, Food, Lang, Meal, Profile } from '../types'
+import type { Entry, Food, Lang, Meal, Profile, Theme } from '../types'
 
 export interface WeightEntry {
   date: string
@@ -9,6 +9,7 @@ export interface WeightEntry {
 
 interface State {
   lang: Lang
+  theme: Theme
   profile: Profile | null
   diary: Record<string, Entry[]>
   weights: WeightEntry[]
@@ -24,6 +25,7 @@ interface State {
   selectedDate: string
 
   setLang: (l: Lang) => void
+  setTheme: (t: Theme) => void
   setProfile: (p: Profile) => void
   setDate: (d: string) => void
   addEntry: (date: string, meal: Meal, food: Food, amount: number, servingNote?: string) => void
@@ -66,6 +68,7 @@ function detectLang(): Lang {
 
 const initial = () => ({
   lang: detectLang(),
+  theme: 'sport' as Theme,
   profile: null,
   diary: {},
   weights: [],
@@ -83,6 +86,7 @@ export const useStore = create<State>()(
     (set) => ({
       ...initial(),
       setLang: (lang) => set({ lang }),
+      setTheme: (theme) => set({ theme }),
       setProfile: (profile) =>
         set((s) => {
           // keep the weight log in sync when the profile weight changes

@@ -182,6 +182,10 @@ const dict = {
   ingredientPickHint: { en: 'Search, e.g. “chicken thigh”, “rice”, “oil” — or scan a package.', zh: '搜尋，例如「雞髀」、「米」、「油」，或掃描包裝條碼。', pt: 'Pesquise, p. ex. “frango”, “arroz”, “óleo” — ou leia o código.' },
   ingredientNotFound: { en: 'Try searching for it by name instead.', zh: '試下用名稱搜尋。', pt: 'Tente pesquisar pelo nome.' },
   remove: { en: 'Remove', zh: '移除', pt: 'Remover' },
+  theme: { en: 'Look', zh: '外觀', pt: 'Aspeto' },
+  themeSport: { en: 'Dark', zh: '深色運動', pt: 'Escuro' },
+  themeEditorial: { en: 'Paper', zh: '暖紙', pt: 'Papel' },
+  themeMaterial: { en: 'Android', zh: 'Android', pt: 'Android' },
 } satisfies Record<string, Record<Lang, string>>
 
 export type TKey = keyof typeof dict

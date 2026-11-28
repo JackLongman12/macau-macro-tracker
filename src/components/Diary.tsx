@@ -59,7 +59,7 @@ export function Diary({ onAdd }: { onAdd: (meal?: Meal) => void }) {
           <button className="link p-2" onClick={() => setDate(shiftISO(date, -1))} aria-label="previous day">
             <ChevronLeft size={24} />
           </button>
-          <label className="relative cursor-pointer text-[17px] font-semibold">
+          <label className="head relative cursor-pointer text-[16px]">
             {label}
             <input type="date" className="absolute inset-0 opacity-0" value={date} max={today} onChange={(e) => e.target.value && setDate(e.target.value)} />
           </label>
@@ -70,13 +70,13 @@ export function Diary({ onAdd }: { onAdd: (meal?: Meal) => void }) {
       </header>
 
       {/* The one number that matters */}
-      <section className="bg-cell mx-4 mt-4 rounded-2xl px-5 pt-5 pb-4">
+      <section className="hero mx-4 mt-5">
         <div className="flex items-baseline gap-2">
-          <span className={`text-[48px] leading-none font-bold tabular-nums ${left < 0 ? 'text-bad' : ''}`}>{Math.abs(left).toLocaleString()}</span>
-          <span className="text-2 text-[17px]">{left < 0 ? t('kcalOver') : t('kcalLeft')}</span>
+          <span className={`num text-[64px] leading-[0.9] ${left < 0 ? 'text-bad' : ''}`}>{Math.abs(left).toLocaleString()}</span>
+          <span className="head text-accent text-[13px]">{left < 0 ? t('kcalOver') : t('kcalLeft')}</span>
         </div>
         <div className="mt-4">
-          <ProgressBar value={eaten} max={budget.total} color="var(--color-accent)" />
+          <ProgressBar value={eaten} max={budget.total} color="var(--accent)" />
         </div>
         <div className="text-2 mt-1.5 flex justify-between text-[13px] tabular-nums">
           <span>
@@ -90,16 +90,16 @@ export function Diary({ onAdd }: { onAdd: (meal?: Meal) => void }) {
         <div className="border-sep mt-4 grid grid-cols-3 gap-3 border-t pt-3">
           {(
             [
-              ['carbs', 'var(--color-carbs)'],
-              ['protein', 'var(--color-protein)'],
-              ['fat', 'var(--color-fat)'],
+              ['carbs', 'var(--carbs)'],
+              ['protein', 'var(--protein)'],
+              ['fat', 'var(--fat)'],
             ] as const
           ).map(([k, c]) => (
             <div key={k}>
-              <div className="text-[13px]" style={{ color: c }}>
+              <div className="section-title !px-0 !pb-0.5" style={{ color: c }}>
                 {t(k)}
               </div>
-              <div className="text-[15px] font-semibold tabular-nums">
+              <div className="num text-[22px]">
                 {fmt(tot[k])}
                 <span className="text-2 font-normal"> / {goals[k]}g</span>
               </div>
@@ -122,9 +122,9 @@ export function Diary({ onAdd }: { onAdd: (meal?: Meal) => void }) {
           <section key={meal} className="mx-4 mt-5">
             <div className="group-list rows">
               <div className="row">
-                <span className="flex-1 text-[17px] font-semibold">{t(meal)}</span>
-                {list.length > 0 && <span className="text-2 tabular-nums">{fmt(mealKcal)} kcal</span>}
-                <button className="bg-accent -mr-1 flex h-8 w-8 items-center justify-center rounded-full text-white active:opacity-60" onClick={() => onAdd(meal)} aria-label={`${t('addFood')} ${t(meal)}`}>
+                <span className="head flex-1 text-[17px]">{t(meal)}</span>
+                {list.length > 0 && <span className="num text-2 text-[16px]">{fmt(mealKcal)}</span>}
+                <button className="ctl bg-accent text-on-accent flex h-8 w-8 items-center justify-center active:opacity-60" onClick={() => onAdd(meal)} aria-label={`${t('addFood')} ${t(meal)}`}>
                   <Plus size={18} strokeWidth={2.6} />
                 </button>
               </div>
@@ -134,7 +134,7 @@ export function Diary({ onAdd }: { onAdd: (meal?: Meal) => void }) {
                     <span className="block truncate">{nameOf(e.food.name, lang)}</span>
                     <span className="text-2 block truncate text-[13px]">{e.servingNote ?? `${fmt(e.amount)} ${e.food.unit}`}</span>
                   </span>
-                  <span className="tabular-nums">{fmt(entryNutrients(e).kcal)}</span>
+                  <span className="num text-[18px]">{fmt(entryNutrients(e).kcal)}</span>
                 </button>
               ))}
             </div>

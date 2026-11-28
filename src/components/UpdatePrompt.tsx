@@ -26,7 +26,7 @@ export function UpdatePrompt() {
   if (!info) return null
   return (
     <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/40 p-8">
-      <div className="bg-bar w-full max-w-xs overflow-hidden rounded-2xl text-center backdrop-blur-xl">
+      <div className="bg-cell w-full max-w-xs overflow-hidden rounded-xl text-center">
         <div className="px-4 pt-5 pb-4">
           <div className="text-[17px] font-semibold">{t('updateTitle')}</div>
           <div className="mt-1 text-[13px]">

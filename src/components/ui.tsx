@@ -57,7 +57,7 @@ export function Sheet({
               </button>
             )}
           </div>
-          <div className="max-w-[55vw] truncate text-center text-[17px] font-semibold sm:max-w-xs">{title}</div>
+          <div className="head max-w-[55vw] truncate text-center text-[16px] sm:max-w-xs">{title}</div>
           <div className="flex justify-end">{right}</div>
         </div>
         <div className="min-h-0 flex-1 overflow-y-auto">{children}</div>
@@ -79,7 +79,7 @@ export function Section({ title, foot, children, className = '' }: { title?: Rea
 export function NavRow({ icon, label, detail, onClick }: { icon?: ReactNode; label: ReactNode; detail?: ReactNode; onClick?: () => void }) {
   return (
     <button className="row" onClick={onClick}>
-      {icon && <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-accent text-white">{icon}</span>}
+      {icon && <span className="flex h-7 w-7 shrink-0 items-center justify-center ctl bg-accent text-on-accent">{icon}</span>}
       <span className="min-w-0 flex-1 truncate">{label}</span>
       {detail && <span className="text-2 shrink-0 text-[15px]">{detail}</span>}
       <ChevronRight size={18} className="text-3 shrink-0" />
@@ -107,12 +107,12 @@ export function FoodRow({ food, onClick, onQuickAdd, added }: { food: Food; onCl
           <span className="block truncate text-[17px]">{nameOf(food.name, lang)}</span>
           <span className="text-2 block truncate text-[13px]">{sub}</span>
         </span>
-        <span className="shrink-0 text-[15px] tabular-nums">{fmt(kcal)}</span>
+        <span className="num shrink-0 text-[18px]">{fmt(kcal)}</span>
       </button>
       {onQuickAdd && (
         <button
           onClick={onQuickAdd}
-          className={`-mr-1 flex h-8 w-8 shrink-0 items-center justify-center rounded-full transition ${added ? 'bg-good text-white' : 'bg-fill link'}`}
+          className={`ctl -mr-1 flex h-8 w-8 shrink-0 items-center justify-center transition ${added ? 'bg-accent text-on-accent' : 'bg-fill link'}`}
           aria-label="add one serving"
         >
           {added ? <Check size={18} strokeWidth={2.6} /> : <Plus size={18} strokeWidth={2.6} />}
@@ -124,12 +124,12 @@ export function FoodRow({ food, onClick, onQuickAdd, added }: { food: Food; onCl
 
 export function Segmented<T extends string>({ value, onChange, options }: { value: T; onChange: (v: T) => void; options: { value: T; label: ReactNode }[] }) {
   return (
-    <div className="bg-fill flex rounded-[9px] p-0.5">
+    <div className="ctl bg-fill flex p-1">
       {options.map((o) => (
         <button
           key={o.value}
           onClick={() => onChange(o.value)}
-          className={`flex-1 truncate rounded-[7px] px-2 py-1 text-[13px] font-medium transition ${value === o.value ? 'bg-cell shadow-[0_1px_3px_rgba(0,0,0,0.12)]' : ''}`}
+          className={`ctl flex-1 truncate px-2 py-1.5 text-[13px] font-medium transition ${value === o.value ? 'chip-on' : 'text-2'}`}
         >
           {o.label}
         </button>
@@ -187,7 +187,7 @@ export function ProgressBar({ value, max, color }: { value: number; max: number;
   const pct = max > 0 ? Math.min((value / max) * 100, 100) : 0
   return (
     <div className="bg-fill h-1 overflow-hidden rounded-full">
-      <div className="h-full rounded-full" style={{ width: `${pct}%`, background: value > max ? 'var(--color-bad)' : color, transition: 'width .4s' }} />
+      <div className="h-full rounded-full" style={{ width: `${pct}%`, background: value > max ? 'var(--bad)' : color, transition: 'width .4s' }} />
     </div>
   )
 }

@@ -1,46 +1,161 @@
 @import 'tailwindcss';
 
+@import '@fontsource/barlow/400.css';
+@import '@fontsource/barlow/500.css';
+@import '@fontsource/barlow/600.css';
+@import '@fontsource/barlow-condensed/600.css';
+@import '@fontsource/barlow-condensed/700.css';
+@import '@fontsource/fraunces/500.css';
+@import '@fontsource/fraunces/600.css';
+@import '@fontsource/fraunces/400-italic.css';
+@import '@fontsource/roboto/400.css';
+@import '@fontsource/roboto/500.css';
+
 /*
- * Visual language: native iOS grouped lists (the look used by most polished tracker apps).
- * One accent colour, system font, hairline separators, no decoration.
+ * Themes. Every screen reads these variables, so a theme is just a block below.
+ *   sport     – dark, condensed numbers, lime, flat lines (default)
+ *   editorial – warm paper, serif numbers, green ink, flat lines
+ *   material  – Android Material You: tonal green surfaces, rounded cards, pill buttons
  */
-@theme {
-  --color-accent: #007aff;
-  --color-protein: #ff9500;
-  --color-carbs: #30b0c7;
-  --color-fat: #af52de;
-  --color-good: #34c759;
-  --color-bad: #ff3b30;
-  --font-sans: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'PingFang TC', 'Segoe UI', 'Microsoft JhengHei', Roboto, 'Noto Sans TC', sans-serif;
+@theme inline {
+  --color-accent: var(--accent);
+  --color-on-accent: var(--on-accent);
+  --color-protein: var(--protein);
+  --color-carbs: var(--carbs);
+  --color-fat: var(--fat);
+  --color-good: var(--good);
+  --color-bad: var(--bad);
+  --font-sans: var(--font-body);
 }
 
-:root {
-  color-scheme: light dark;
-  -webkit-tap-highlight-color: transparent;
-  --app-bg: #f2f2f7;
+:root,
+:root[data-theme='sport'] {
+  color-scheme: dark;
+  --app-bg: #0c0c0d;
+  --cell: #161618;
+  --cell-press: #1f1f22;
+  --fill: #1e1e21;
+  --sep: #26262a;
+  --text: #f4f4f2;
+  --text-2: #8a8a8e;
+  --text-3: #4d4d52;
+  --bar: rgba(12, 12, 13, 0.92);
+  --accent: #c6f432;
+  --on-accent: #0c0c0d;
+  --link: #c6f432;
+  --carbs: #f5c542;
+  --protein: #ff6b4a;
+  --fat: #8c9bff;
+  --good: #c6f432;
+  --bad: #ff453a;
+  --hero-bg: transparent;
+  --hero-pad: 0px;
+
+  --font-body: 'Barlow', 'PingFang TC', 'Noto Sans TC', 'Microsoft JhengHei', system-ui, sans-serif;
+  --font-num: 'Barlow Condensed', 'Barlow', sans-serif;
+  --num-weight: 700;
+  --font-head: 'Barlow Condensed', 'Barlow', sans-serif;
+  --head-weight: 600;
+  --head-transform: uppercase;
+  --head-spacing: 0.08em;
+  --label-transform: uppercase;
+  --label-spacing: 0.14em;
+  --label-size: 11px;
+
+  --list-bg: transparent;
+  --list-edge: 1px solid var(--sep);
+  --radius-card: 0px;
+  --radius-ctl: 4px;
+  --row-px: 0px;
+  --btn-transform: uppercase;
+  --btn-spacing: 0.1em;
+  --btn-font: var(--font-head);
+}
+
+:root[data-theme='editorial'] {
+  color-scheme: light;
+  --app-bg: #f6f1e7;
+  --cell: #fbf8f1;
+  --cell-press: #ece5d6;
+  --fill: #ebe4d5;
+  --sep: #ddd4c2;
+  --text: #1d1b17;
+  --text-2: #7a7365;
+  --text-3: #b3ab9a;
+  --bar: rgba(246, 241, 231, 0.94);
+  --accent: #2f6b4f;
+  --on-accent: #f6f1e7;
+  --link: #2f6b4f;
+  --carbs: #b7791f;
+  --protein: #b5482f;
+  --fat: #5a5fa8;
+  --good: #2f6b4f;
+  --bad: #b3261e;
+  --hero-bg: transparent;
+  --hero-pad: 0px;
+
+  --font-body: 'Barlow', 'PingFang TC', 'Noto Sans TC', 'Microsoft JhengHei', system-ui, sans-serif;
+  --font-num: 'Fraunces', Georgia, 'Noto Serif TC', serif;
+  --num-weight: 600;
+  --font-head: 'Fraunces', Georgia, 'Noto Serif TC', serif;
+  --head-weight: 500;
+  --head-transform: none;
+  --head-spacing: 0;
+  --label-transform: none;
+  --label-spacing: 0.01em;
+  --label-size: 13px;
+
+  --list-bg: transparent;
+  --list-edge: 1px solid var(--sep);
+  --radius-card: 0px;
+  --radius-ctl: 3px;
+  --row-px: 0px;
+  --btn-transform: none;
+  --btn-spacing: 0.01em;
+  --btn-font: var(--font-body);
+}
+
+:root[data-theme='material'] {
+  color-scheme: light;
+  --app-bg: #f7f9f3;
   --cell: #ffffff;
-  --cell-press: #e5e5ea;
-  --fill: rgba(118, 118, 128, 0.12);
-  --sep: rgba(60, 60, 67, 0.18);
-  --text: #000000;
-  --text-2: rgba(60, 60, 67, 0.6);
-  --text-3: rgba(60, 60, 67, 0.3);
-  --bar: rgba(249, 249, 249, 0.94);
-}
+  --cell-press: #eef2e7;
+  --fill: #e7ede0;
+  --sep: #e2e7dc;
+  --text: #1a1c18;
+  --text-2: #5d6356;
+  --text-3: #a3a99b;
+  --bar: rgba(238, 242, 231, 0.96);
+  --accent: #3f6a1f;
+  --on-accent: #ffffff;
+  --link: #3f6a1f;
+  --carbs: #b26a00;
+  --protein: #a8402a;
+  --fat: #4a5bb5;
+  --good: #3f6a1f;
+  --bad: #ba1a1a;
+  --hero-bg: #dde8cf;
+  --hero-pad: 20px;
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --app-bg: #000000;
-    --cell: #1c1c1e;
-    --cell-press: #2c2c2e;
-    --fill: rgba(118, 118, 128, 0.24);
-    --sep: rgba(84, 84, 88, 0.6);
-    --text: #ffffff;
-    --text-2: rgba(235, 235, 245, 0.6);
-    --text-3: rgba(235, 235, 245, 0.3);
-    --bar: rgba(22, 22, 24, 0.94);
-    --color-accent: #0a84ff;
-  }
+  --font-body: 'Roboto', 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', system-ui, sans-serif;
+  --font-num: 'Roboto', sans-serif;
+  --num-weight: 500;
+  --font-head: 'Roboto', sans-serif;
+  --head-weight: 500;
+  --head-transform: none;
+  --head-spacing: 0;
+  --label-transform: none;
+  --label-spacing: 0.01em;
+  --label-size: 13px;
+
+  --list-bg: #ffffff;
+  --list-edge: none;
+  --radius-card: 20px;
+  --radius-ctl: 999px;
+  --row-px: 16px;
+  --btn-transform: none;
+  --btn-spacing: 0.01em;
+  --btn-font: var(--font-body);
 }
 
 html,
@@ -52,11 +167,14 @@ body,
 body {
   background: var(--app-bg);
   color: var(--text);
+  font-family: var(--font-body);
   -webkit-font-smoothing: antialiased;
   overscroll-behavior-y: none;
-  font-size: 17px;
+  font-size: 16px;
+  -webkit-tap-highlight-color: transparent;
 }
 
+/* surfaces & text */
 @utility bg-app {
   background: var(--app-bg);
 }
@@ -79,95 +197,133 @@ body {
   border-color: var(--sep);
 }
 
-/* inset grouped list */
+/* type roles */
+@utility num {
+  font-family: var(--font-num);
+  font-weight: var(--num-weight);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+}
+@utility head {
+  font-family: var(--font-head);
+  font-weight: var(--head-weight);
+  text-transform: var(--head-transform);
+  letter-spacing: var(--head-spacing);
+}
+@utility section-title {
+  padding: 0 var(--row-px) 8px;
+  font-size: var(--label-size);
+  text-transform: var(--label-transform);
+  letter-spacing: var(--label-spacing);
+  color: var(--text-2);
+}
+@utility section-foot {
+  padding: 8px var(--row-px) 0;
+  font-size: 13px;
+  color: var(--text-2);
+}
+
+/* the hero block (calorie summary etc.): bare on flat themes, a tonal card on material */
+@utility hero {
+  background: var(--hero-bg);
+  padding: var(--hero-pad);
+  border-radius: var(--radius-card);
+}
+
+/* lists */
 @utility group-list {
-  background: var(--cell);
-  border-radius: 10px;
+  background: var(--list-bg);
+  border-radius: var(--radius-card);
+  border-top: var(--list-edge);
+  border-bottom: var(--list-edge);
   overflow: hidden;
+}
+@utility rows {
+  & > * + * {
+    border-top: 1px solid var(--sep);
+  }
 }
 @utility row {
   display: flex;
   width: 100%;
   align-items: center;
   gap: 12px;
-  min-height: 44px;
-  padding: 10px 16px;
+  min-height: 48px;
+  padding: 10px var(--row-px);
   text-align: left;
   &:active {
     background: var(--cell-press);
   }
 }
-/* hairline between rows, inset from the left like UIKit */
-@utility rows {
-  & > * + * {
-    box-shadow: inset 16px 0 0 var(--cell), inset 0 0.5px 0 var(--sep);
-  }
-}
-@utility section-title {
-  padding: 0 16px 6px;
-  font-size: 13px;
-  text-transform: uppercase;
-  letter-spacing: 0.02em;
-  color: var(--text-2);
-}
-@utility section-foot {
-  padding: 6px 16px 0;
-  font-size: 13px;
-  color: var(--text-2);
-}
 
+/* controls */
+@utility ctl {
+  border-radius: var(--radius-ctl);
+}
+@utility chip {
+  border-radius: var(--radius-ctl);
+  background: var(--fill);
+  color: var(--text);
+  padding: 8px 14px;
+  font-size: 14px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+@utility chip-on {
+  background: var(--accent);
+  color: var(--on-accent);
+}
 @utility btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 6px;
-  border-radius: 12px;
-  padding: 14px 16px;
+  gap: 8px;
+  border-radius: var(--radius-ctl);
+  padding: 15px 18px;
+  font-family: var(--btn-font);
   font-weight: 600;
-  font-size: 17px;
+  font-size: 16px;
+  text-transform: var(--btn-transform);
+  letter-spacing: var(--btn-spacing);
   &:active {
-    opacity: 0.7;
+    opacity: 0.75;
   }
   &:disabled {
-    opacity: 0.4;
+    opacity: 0.35;
   }
 }
 @utility btn-primary {
   @apply btn;
-  background: var(--color-accent);
-  color: #fff;
+  background: var(--accent);
+  color: var(--on-accent);
 }
 @utility btn-plain {
   @apply btn;
   background: var(--fill);
-  color: var(--color-accent);
+  color: var(--text);
 }
 @utility link {
-  color: var(--color-accent);
+  color: var(--link);
   &:active {
     opacity: 0.5;
   }
 }
-
 @utility input {
   width: 100%;
-  border-radius: 10px;
+  border-radius: var(--radius-ctl);
   background: var(--fill);
   padding: 10px 12px;
-  font-size: 17px;
   outline: none;
   &::placeholder {
     color: var(--text-3);
   }
 }
-/* input that lives inside a list row (right-aligned value) */
 @utility row-input {
   min-width: 0;
   flex: 1;
   background: transparent;
   text-align: right;
   outline: none;
-  font-size: 17px;
   &::placeholder {
     color: var(--text-3);
   }
@@ -179,6 +335,12 @@ body {
   color: var(--text-2);
 }
 
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  scrollbar-width: none;
+}
 .pb-safe {
   padding-bottom: max(env(safe-area-inset-bottom), 0px);
 }

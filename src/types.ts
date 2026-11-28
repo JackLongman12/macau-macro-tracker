@@ -1,4 +1,5 @@
 export type Lang = 'en' | 'zh' | 'pt'
+export type Theme = 'sport' | 'editorial' | 'material'
 
 export interface Nutrients {
   kcal: number

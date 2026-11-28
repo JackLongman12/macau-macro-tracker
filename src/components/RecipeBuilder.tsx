@@ -74,33 +74,33 @@ export function RecipeBuilder({ initial, onSave }: { initial?: Food; onSave: (f:
           <>
             {/* Servings */}
             <h3 className="section-title mx-4 mt-6">{t('makesServings')}</h3>
-            <div className="bg-cell mx-4 flex items-center gap-3 rounded-2xl p-2">
-              <button className="bg-fill flex h-12 w-12 items-center justify-center rounded-xl active:opacity-60" onClick={() => setServings((s) => Math.max(1, s - 1))} aria-label="fewer servings">
+            <div className="mx-4 flex items-center gap-3">
+              <button className="ctl bg-fill flex h-12 w-12 items-center justify-center active:opacity-60" onClick={() => setServings((s) => Math.max(1, s - 1))} aria-label="fewer servings">
                 <Minus size={22} />
               </button>
-              <div className="flex-1 text-center text-[28px] font-bold tabular-nums">{servings}</div>
-              <button className="bg-fill flex h-12 w-12 items-center justify-center rounded-xl active:opacity-60" onClick={() => setServings((s) => s + 1)} aria-label="more servings">
+              <div className="num flex-1 text-center text-[36px]">{servings}</div>
+              <button className="ctl bg-fill flex h-12 w-12 items-center justify-center active:opacity-60" onClick={() => setServings((s) => s + 1)} aria-label="more servings">
                 <Plus size={22} />
               </button>
             </div>
 
             {/* Result */}
-            <div className="bg-cell mx-4 mt-4 rounded-2xl px-4 py-4">
+            <div className="hero mx-4 mt-5">
               <div className="text-2 text-[13px]">{t('perServing')}</div>
               <div className="flex items-baseline gap-1.5">
-                <span className="text-[40px] leading-none font-bold tabular-nums">{fmt(perServing)}</span>
+                <span className="num text-[52px] leading-[0.9]">{fmt(perServing)}</span>
                 <span className="text-2 text-[17px]">kcal</span>
               </div>
               <div className="mt-3 grid grid-cols-3 gap-2">
                 {(
                   [
-                    ['carbs', 'var(--color-carbs)'],
-                    ['protein', 'var(--color-protein)'],
-                    ['fat', 'var(--color-fat)'],
+                    ['carbs', 'var(--carbs)'],
+                    ['protein', 'var(--protein)'],
+                    ['fat', 'var(--fat)'],
                   ] as const
                 ).map(([k, color]) => (
                   <div key={k}>
-                    <div className="text-[18px] font-semibold tabular-nums">{fmt(total[k] / servings, 1)} g</div>
+                    <div className="num text-[22px]">{fmt(total[k] / servings, 1)} g</div>
                     <div className="text-[13px]" style={{ color }}>
                       {t(k)}
                     </div>
@@ -305,25 +305,25 @@ function AmountPicker({ food, initial, confirm, onConfirm, onRemove }: { food: F
 
   return (
     <div className="px-4 pb-10">
-      <div className="pt-4 text-[22px] leading-tight font-bold">{nameOf(food.name, lang)}</div>
+      <div className="head pt-4 text-[24px] leading-tight">{nameOf(food.name, lang)}</div>
       {food.brand && <div className="text-2 text-[15px]">{food.brand}</div>}
 
       {units.length > 1 && (
         <div className="no-scrollbar mt-4 flex gap-2 overflow-x-auto">
           {units.map((u) => (
-            <button key={u.key} onClick={() => (setUnitKey(u.key), setText(''))} className={`shrink-0 rounded-full px-4 py-2 text-[15px] font-medium ${u.key === unitKey ? 'bg-accent text-white' : 'bg-cell'}`}>
+            <button key={u.key} onClick={() => (setUnitKey(u.key), setText(''))} className={`chip shrink-0 ${u.key === unitKey ? 'chip-on' : ''}`}>
               {u.key === 'g' ? (food.unit === 'ml' ? t('inMl') : t('inGrams')) : u.label}
             </button>
           ))}
         </div>
       )}
 
-      <div className="bg-cell mt-4 flex items-baseline justify-center gap-2 rounded-2xl px-4 py-4">
+      <div className="ctl bg-fill mt-4 flex items-baseline justify-center gap-2 px-4 py-4">
         <input
           autoFocus
           type="number"
           inputMode="decimal"
-          className="w-36 bg-transparent text-right text-[40px] font-bold tabular-nums outline-none placeholder:text-[var(--text-3)]"
+          className="num w-36 bg-transparent text-right text-[48px] outline-none placeholder:text-[var(--text-3)]"
           placeholder="0"
           value={text}
           onFocus={(e) => e.currentTarget.select()}
@@ -333,7 +333,7 @@ function AmountPicker({ food, initial, confirm, onConfirm, onRemove }: { food: F
       </div>
       <div className="mt-3 grid grid-cols-4 gap-2">
         {presets.map((p) => (
-          <button key={p} className="bg-cell rounded-xl py-2.5 text-[15px] font-medium" onClick={() => setText(String(p))}>
+          <button key={p} className="chip py-2.5" onClick={() => setText(String(p))}>
             {p}
           </button>
         ))}
