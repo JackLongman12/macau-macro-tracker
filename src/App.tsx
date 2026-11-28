@@ -1,11 +1,15 @@
-import { Suspense, lazy, useEffect, useState } from 'react'
+import { Suspense, lazy, useEffect, useRef, useState } from 'react'
+import { Capacitor } from '@capacitor/core'
+import { App as CapApp } from '@capacitor/app'
 import { BookOpen, ChartColumn, CirclePlus, Settings as SettingsIcon, Utensils } from 'lucide-react'
 import type { Meal } from './types'
 import { useT } from './lib/i18n'
 import { useStore } from './lib/store'
 import { Onboarding } from './components/ProfileForm'
 import { Diary } from './components/Diary'
+import { backStack } from './components/ui'
 import { AddFood } from './components/AddFood'
+import { UpdatePrompt } from './components/UpdatePrompt'
 const Stats = lazy(() => import('./components/Stats').then((m) => ({ default: m.Stats })))
 import { MyFoods } from './components/MyFoods'
 import { Settings } from './components/Settings'
@@ -26,6 +30,22 @@ export default function App() {
   useEffect(() => {
     document.documentElement.lang = lang === 'zh' ? 'zh-Hant' : lang
   }, [lang])
+
+  // Android hardware back: close the open screen, then go back to the diary, then exit.
+  useEffect(() => {
+    if (!Capacitor.isNativePlatform()) return
+    const sub = CapApp.addListener('backButton', () => {
+      const top = backStack.at(-1)
+      if (top) top()
+      else if (tabRef.current !== 'diary') setTab('diary')
+      else CapApp.exitApp()
+    })
+    return () => {
+      sub.then((s) => s.remove())
+    }
+  }, [])
+  const tabRef = useRef(tab)
+  tabRef.current = tab
 
   if (!profile) return <Onboarding />
 
@@ -60,6 +80,7 @@ export default function App() {
         </div>
       </nav>
 
+      <UpdatePrompt />
       <AddFood open={add.open} onClose={() => setAdd({ open: false })} date={date} meal={add.meal} startWith={add.startWith} />
     </div>
   )

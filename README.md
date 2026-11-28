@@ -31,6 +31,21 @@ HTTPS=1 npm run host   # then open https://<your-pc-ip>:5173 on the phone and ac
 
 Production build: `npm run build` (output goes to `dist/`). The included GitHub Actions workflow deploys to GitHub Pages once Pages is enabled with "GitHub Actions" as the source.
 
+## Android app (APK)
+
+Download the APK from the [Releases](../../releases) page and open it on your phone. You'll need to allow installs from your browser or file manager. The app asks for camera access the first time you scan.
+
+To build it yourself, you need JDK 21 and the Android SDK:
+
+```bash
+npm run build
+npx cap sync android
+cd android && ./gradlew assembleDebug
+# -> android/app/build/outputs/apk/debug/app-debug.apk
+```
+
+The Android app is the same web app running inside a Capacitor shell. Food lookups and label OCR need an internet connection; your diary works offline.
+
 ## Data notes
 
 - The values in the Macau database are **estimates for typical portions**. Restaurant portions vary. Chain items are approximate, so check the chain's own nutrition info for exact numbers.

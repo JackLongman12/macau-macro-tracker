@@ -1,0 +1,64 @@
+name: Android release (CI)
+
+# Optional: builds and publishes the signed APK in the cloud when a v* tag is pushed.
+# Needs repo secrets ANDROID_KEYSTORE_BASE64, ANDROID_KEYSTORE_PASSWORD, ANDROID_KEY_ALIAS,
+# ANDROID_KEY_PASSWORD (the same key as android/keystore.properties). Without them it skips,
+# and you can publish from your PC with `npm run release`.
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing tag to build (e.g. v1.0.1)
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    env:
+      KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+    steps:
+      - name: Check signing secrets
+        id: guard
+        run: |
+          if [ -z "$KEYSTORE_B64" ]; then echo "No signing secrets configured, skipping."; echo "skip=1" >> "$GITHUB_OUTPUT"; fi
+      - if: steps.guard.outputs.skip != '1'
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.tag }}
+      - if: steps.guard.outputs.skip != '1'
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - if: steps.guard.outputs.skip != '1'
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - if: steps.guard.outputs.skip != '1'
+        name: Build signed APK
+        env:
+          ANDROID_KEYSTORE_PATH: release.keystore
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          echo "$KEYSTORE_B64" | base64 -d > android/release.keystore
+          npm ci
+          npm run build
+          npx cap sync android
+          cd android && ./gradlew assembleRelease
+      - if: steps.guard.outputs.skip != '1'
+        name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.tag }}
+        run: |
+          cp android/app/build/outputs/apk/release/app-release.apk "macau-macros-$TAG.apk"
+          gh release view "$TAG" >/dev/null 2>&1 \
+            && gh release upload "$TAG" "macau-macros-$TAG.apk" --clobber \
+            || gh release create "$TAG" "macau-macros-$TAG.apk" --title "Macau Macros $TAG" --notes "Macau Macros $TAG"

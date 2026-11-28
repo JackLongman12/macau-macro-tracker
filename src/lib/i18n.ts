@@ -165,6 +165,15 @@ const dict = {
   imported: { en: 'Imported', zh: '已匯入', pt: 'Importados' },
   sharing: { en: 'Sharing', zh: '分享', pt: 'Partilhar' },
   saved: { en: 'Saved', zh: '已儲存', pt: 'Guardado' },
+  updateTitle: { en: 'Update available', zh: '有新版本', pt: 'Atualização disponível' },
+  updateBody: { en: 'Version', zh: '版本', pt: 'Versão' },
+  updateCurrent: { en: 'you have', zh: '目前', pt: 'atual' },
+  later: { en: 'Later', zh: '稍後', pt: 'Depois' },
+  update: { en: 'Update', zh: '更新', pt: 'Atualizar' },
+  version: { en: 'Version', zh: '版本', pt: 'Versão' },
+  checkUpdates: { en: 'Check for updates', zh: '檢查更新', pt: 'Procurar atualizações' },
+  upToDate: { en: 'You have the latest version', zh: '已是最新版本', pt: 'Tem a versão mais recente' },
+  checking: { en: 'Checking…', zh: '檢查中…', pt: 'A verificar…' },
 } satisfies Record<string, Record<Lang, string>>
 
 export type TKey = keyof typeof dict

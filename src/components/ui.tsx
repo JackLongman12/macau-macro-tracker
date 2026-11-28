@@ -4,6 +4,9 @@ import type { Food } from '../types'
 import { altNameOf, nameOf, useLang, useT } from '../lib/i18n'
 import { fmt } from '../lib/nutrition'
 
+/** Back handlers of open sheets, innermost last — used by the Android back button. */
+export const backStack: (() => void)[] = []
+
 /** Full-height modal with an iOS-style navigation bar. */
 export function Sheet({
   open,
@@ -26,13 +29,16 @@ export function Sheet({
   useEffect(() => {
     if (!open) return
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose()
+    const handler = () => (onBack ?? onClose)()
     window.addEventListener('keydown', onKey)
+    backStack.push(handler)
     document.body.style.overflow = 'hidden'
     return () => {
       window.removeEventListener('keydown', onKey)
+      backStack.splice(backStack.indexOf(handler), 1)
       document.body.style.overflow = ''
     }
-  }, [open, onClose])
+  }, [open, onClose, onBack])
   if (!open) return null
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center sm:items-center">

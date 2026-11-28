@@ -1,4 +1,6 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import { Capacitor } from '@capacitor/core'
+import { checkForUpdate, currentVersion, openDownload, REPO } from '../lib/updates'
 import { useT } from '../lib/i18n'
 import { useStore } from '../lib/store'
 import { LangSwitch, ProfileForm } from './ProfileForm'
@@ -14,6 +16,16 @@ export function Settings() {
   const importData = useStore((s) => s.importData)
   const reset = useStore((s) => s.reset)
   const [saved, setSaved] = useState(false)
+  const [version, setVersion] = useState('')
+  const [upd, setUpd] = useState<'idle' | 'checking' | 'latest' | { latest: string; url: string }>('idle')
+  useEffect(() => {
+    currentVersion().then(setVersion)
+  }, [])
+  const check = async () => {
+    setUpd('checking')
+    const u = await checkForUpdate().catch(() => null)
+    setUpd(u?.available ? { latest: u.latest, url: u.apkUrl } : 'latest')
+  }
 
   const exportAll = () => {
     const { diary, water, exercise, weights, customFoods, favourites, recent, profile, lang, offCache } = useStore.getState()
@@ -65,6 +77,29 @@ export function Settings() {
         <button className="row text-bad" onClick={() => confirm(t('confirmReset')) && reset()}>
           {t('resetAll')}
         </button>
+      </Section>
+
+      <Section title={t('version')}>
+        <div className="row">
+          <span className="flex-1">{t('version')}</span>
+          <span className="text-2">{version}</span>
+        </div>
+        {Capacitor.isNativePlatform() ? (
+          typeof upd === 'object' ? (
+            <button className="row link font-semibold" onClick={() => openDownload(upd.url)}>
+              {t('update')} → {upd.latest}
+            </button>
+          ) : (
+            <button className="row link" disabled={upd === 'checking'} onClick={check}>
+              <span className="flex-1">{upd === 'checking' ? t('checking') : t('checkUpdates')}</span>
+              {upd === 'latest' && <span className="text-2 text-[15px]">{t('upToDate')}</span>}
+            </button>
+          )
+        ) : (
+          <a className="row link" href={`https://github.com/${REPO}/releases/latest`} target="_blank" rel="noreferrer">
+            Android APK
+          </a>
+        )}
       </Section>
 
       <Section title={t('sources')} foot={t('installHint')}>
