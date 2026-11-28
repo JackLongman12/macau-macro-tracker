@@ -99,4 +99,3 @@ export async function searchOff(query: string, opts: { localFirst?: boolean; sig
   return merged.map(offToFood).filter((f): f is Food => !!f)
 }
 
-export const offContributeUrl = (code: string) => `${BASE}/cgi/product.pl?type=add&code=${encodeURIComponent(code)}`

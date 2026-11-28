@@ -1,15 +1,14 @@
 import { useState } from 'react'
-import { Camera, Loader2 } from 'lucide-react'
-import type { Category, Food, Nutrients } from '../types'
+import { Camera, ChevronDown, Loader2 } from 'lucide-react'
+import type { Food, Nutrients } from '../types'
 import { nameOf, useLang, useT } from '../lib/i18n'
 import { uid } from '../lib/store'
-import { parseLabel, toPer100, type ParsedLabel } from '../lib/labelParser'
-import { offContributeUrl } from '../lib/off'
-import { CATEGORY_META } from '../data/macauFoods'
-import { STORES, STORE_TYPE_META } from '../data/stores'
-import { NumberRow, Section, Segmented, SelectRow, TextRow } from './ui'
+import { parseLabel, toPer100 } from '../lib/labelParser'
+import { STORES } from '../data/stores'
+import { NumberRow, Section, Segmented, TextRow } from './ui'
 
-type Basis = 'per100' | 'serving'
+/** 'g' / 'ml' = values per 100 g/ml; 'serving' = values for one serving of `servingSize` g */
+type Basis = 'g' | 'ml' | 'serving'
 
 /** Grayscale, contrast and resize to help Tesseract. */
 async function preprocess(file: File): Promise<HTMLCanvasElement> {
@@ -33,22 +32,24 @@ async function preprocess(file: File): Promise<HTMLCanvasElement> {
   return c
 }
 
+// Only shops that sell packaged products make sense to tag here.
+const TAGGABLE = STORES.filter((s) => ['supermarket', 'convenience', 'pharmacy'].includes(s.type))
+
 export function FoodForm({ initial, barcode, onSave }: { initial?: Food; barcode?: string; onSave: (f: Food) => void }) {
   const t = useT()
   const lang = useLang()
-  const [en, setEn] = useState(initial?.name.en ?? '')
-  const [zh, setZh] = useState(initial?.name.zh ?? '')
+  const [name, setName] = useState(initial ? nameOf(initial.name, lang) : '')
   const [brand, setBrand] = useState(initial?.brand ?? '')
-  const [code, setCode] = useState(initial?.barcode ?? barcode ?? '')
-  const [unit, setUnit] = useState<'g' | 'ml'>(initial?.unit ?? 'g')
-  const [category, setCategory] = useState<Category>(initial?.category ?? 'packaged')
-  const [basis, setBasis] = useState<Basis>('per100')
+  const code = initial?.barcode ?? barcode ?? ''
+  const [basis, setBasis] = useState<Basis>(initial?.unit ?? 'g')
   const [servingSize, setServingSize] = useState<number | undefined>(initial?.servings[0]?.amount)
   const [n, setN] = useState<Partial<Nutrients>>(initial?.per100 ?? {})
   const [stores, setStores] = useState<string[]>(initial?.stores ?? [])
-  const [ocr, setOcr] = useState<{ busy: boolean; progress: number; parsed?: ParsedLabel; error?: string }>({ busy: false, progress: 0 })
+  const [more, setMore] = useState(false)
+  const [ocr, setOcr] = useState<{ busy: boolean; progress: number; done?: boolean; error?: boolean }>({ busy: false, progress: 0 })
 
   const setK = (k: keyof Nutrients) => (v: number | undefined) => setN((x) => ({ ...x, [k]: v }))
+  const unit: 'g' | 'ml' = basis === 'ml' ? 'ml' : 'g'
 
   const runOcr = async (file: File) => {
     setOcr({ busy: true, progress: 0 })
@@ -59,32 +60,31 @@ export function FoodForm({ initial, barcode, onSave }: { initial?: Food; barcode
           if (m.status === 'recognizing text') setOcr((o) => ({ ...o, progress: m.progress }))
         },
       })
-      const canvas = await preprocess(file)
-      const { data } = await worker.recognize(canvas)
+      const { data } = await worker.recognize(await preprocess(file))
       await worker.terminate()
       const parsed = parseLabel(data.text)
-      const size = parsed.servingSize ?? servingSize
       if (parsed.servingSize) setServingSize(parsed.servingSize)
-      setUnit(parsed.unit)
-      setBasis('per100')
-      setN((x) => ({ ...x, ...toPer100(parsed, size) }))
-      setOcr({ busy: false, progress: 1, parsed })
-    } catch (e) {
-      setOcr({ busy: false, progress: 0, error: String(e) })
+      setBasis(parsed.unit)
+      setN((x) => ({ ...x, ...toPer100(parsed, parsed.servingSize ?? servingSize) }))
+      setOcr({ busy: false, progress: 1, done: true })
+    } catch {
+      setOcr({ busy: false, progress: 0, error: true })
     }
   }
 
   const factor = basis === 'serving' && servingSize ? 100 / servingSize : 1
-  const valid = (en.trim() || zh.trim()) && n.kcal != null && (basis === 'per100' || !!servingSize)
+  const valid = name.trim() && n.kcal != null && (basis !== 'serving' || !!servingSize)
+  const hasExtras = n.sugar != null || n.fiber != null || n.satFat != null || n.sodium != null
 
   const save = () => {
     const r = (v?: number) => (v == null ? undefined : Math.round(v * factor * 10) / 10)
+    const label = (s: number) => ({ en: `1 serving (${s} ${unit})`, zh: `1份（${s}${unit === 'g' ? '克' : '毫升'}）` })
     onSave({
       id: initial?.id ?? 'my:' + uid(),
-      name: { en: en.trim() || zh.trim(), zh: zh.trim() || undefined },
+      name: { en: name.trim(), zh: /[㐀-鿿]/.test(name) ? name.trim() : initial?.name.zh },
       brand: brand.trim() || undefined,
-      barcode: code.trim() || undefined,
-      category,
+      barcode: code || undefined,
+      category: initial?.category ?? 'packaged',
       unit,
       per100: {
         kcal: Math.round((n.kcal ?? 0) * factor),
@@ -96,7 +96,7 @@ export function FoodForm({ initial, barcode, onSave }: { initial?: Food; barcode
         satFat: r(n.satFat),
         sodium: r(n.sodium),
       },
-      servings: servingSize ? [{ label: { en: `1 serving (${servingSize} ${unit})`, zh: `1份（${servingSize}${unit === 'g' ? '克' : '毫升'}）` }, amount: servingSize }] : [],
+      servings: servingSize ? [{ label: label(servingSize), amount: servingSize }] : [],
       source: 'custom',
       stores,
     })
@@ -104,86 +104,85 @@ export function FoodForm({ initial, barcode, onSave }: { initial?: Food; barcode
 
   return (
     <div className="pb-10">
-      {/* OCR */}
-      <Section foot={ocr.parsed ? t('ocrCheck') : t('scanLabelHint')}>
-        <label className={`row link cursor-pointer ${ocr.busy ? 'pointer-events-none' : ''}`}>
+      {/* Fastest path: photograph the label */}
+      <div className="mx-4 mt-4">
+        <label className={`btn-primary w-full cursor-pointer ${ocr.busy ? 'pointer-events-none opacity-80' : ''}`}>
           {ocr.busy ? <Loader2 size={20} className="animate-spin" /> : <Camera size={20} />}
-          <span className="flex-1">{ocr.busy ? `${t('readingLabel')} ${Math.round(ocr.progress * 100)}%` : t('scanLabel')}</span>
+          {ocr.busy ? `${t('readingLabel')} ${Math.round(ocr.progress * 100)}%` : t('scanLabel')}
           <input type="file" accept="image/*" capture="environment" className="hidden" onChange={(e) => e.target.files?.[0] && runOcr(e.target.files[0])} />
         </label>
-      </Section>
-      {ocr.error && <p className="section-foot mx-4 text-bad">{ocr.error}</p>}
-      {ocr.parsed && (
-        <details className="section-foot mx-4">
-          <summary>OCR text</summary>
-          <pre className="mt-1 max-h-40 overflow-auto font-mono text-[11px] whitespace-pre-wrap">{ocr.parsed.raw}</pre>
-        </details>
-      )}
+        <p className={`section-foot px-0 text-center ${ocr.error ? 'text-bad' : ''}`}>{ocr.error ? t('ocrFailed') : ocr.done ? t('ocrCheck') : t('scanLabelHint')}</p>
+      </div>
 
-      <Section title={t('product')}>
-        <TextRow label={t('name')} value={en} onChange={setEn} placeholder={t('required')} />
-        <TextRow label={t('nameZh')} value={zh} onChange={setZh} placeholder={t('optional')} />
+      <Section>
+        <TextRow label={t('name')} value={name} onChange={setName} placeholder={t('required')} />
         <TextRow label={t('brand')} value={brand} onChange={setBrand} placeholder={t('optional')} />
-        <TextRow label={t('barcode')} value={code} onChange={setCode} placeholder={t('optional')} mono />
-        <SelectRow
-          label={t('category')}
-          value={category}
-          onChange={setCategory}
-          options={Object.entries(CATEGORY_META).map(([k, v]) => ({ value: k as Category, label: v[lang] }))}
-        />
+        {code && (
+          <div className="row">
+            <span className="flex-1">{t('barcode')}</span>
+            <span className="text-2 font-mono">{code}</span>
+          </div>
+        )}
       </Section>
 
-      <div className="mx-4 mt-6 space-y-2">
+      <div className="mx-4 mt-6">
+        <h3 className="section-title px-0">{t('valuesPer')}</h3>
         <Segmented<Basis>
           value={basis}
           onChange={setBasis}
           options={[
-            { value: 'per100', label: `${t('per100')} ${unit}` },
-            { value: 'serving', label: t('perServing') },
+            { value: 'g', label: '100 g' },
+            { value: 'ml', label: '100 ml' },
+            { value: 'serving', label: t('oneServing') },
           ]}
         />
-        <Segmented value={unit} onChange={setUnit} options={[{ value: 'g', label: 'g' }, { value: 'ml', label: 'ml' }]} />
       </div>
 
-      <Section title={t('nutrition')} foot="kJ ÷ 4.184 = kcal">
-        <NumberRow label={t('servingSize')} value={servingSize} onChange={setServingSize} suffix={unit} placeholder={basis === 'serving' ? t('required') : t('optional')} />
-        <NumberRow label={t('energy')} value={n.kcal} onChange={setK('kcal')} suffix="kcal" placeholder={t('required')} />
-        <NumberRow label={t('fat')} value={n.fat} onChange={setK('fat')} step={0.1} suffix="g" />
-        <NumberRow label={<span className="text-2 pl-4">{t('satFat')}</span>} value={n.satFat} onChange={setK('satFat')} step={0.1} suffix="g" />
+      <Section>
+        {basis === 'serving' && <NumberRow label={t('servingSize')} value={servingSize} onChange={setServingSize} suffix="g" placeholder={t('required')} />}
+        <NumberRow label={t('calories')} value={n.kcal} onChange={setK('kcal')} suffix="kcal" placeholder={t('required')} />
         <NumberRow label={t('carbs')} value={n.carbs} onChange={setK('carbs')} step={0.1} suffix="g" />
-        <NumberRow label={<span className="text-2 pl-4">{t('sugar')}</span>} value={n.sugar} onChange={setK('sugar')} step={0.1} suffix="g" />
-        <NumberRow label={<span className="text-2 pl-4">{t('fiber')}</span>} value={n.fiber} onChange={setK('fiber')} step={0.1} suffix="g" />
         <NumberRow label={t('protein')} value={n.protein} onChange={setK('protein')} step={0.1} suffix="g" />
-        <NumberRow label={t('sodium')} value={n.sodium} onChange={setK('sodium')} suffix="mg" />
+        <NumberRow label={t('fat')} value={n.fat} onChange={setK('fat')} step={0.1} suffix="g" />
+        {(more || hasExtras) && (
+          <>
+            <NumberRow label={t('sugar')} value={n.sugar} onChange={setK('sugar')} step={0.1} suffix="g" />
+            <NumberRow label={t('fiber')} value={n.fiber} onChange={setK('fiber')} step={0.1} suffix="g" />
+            <NumberRow label={t('satFat')} value={n.satFat} onChange={setK('satFat')} step={0.1} suffix="g" />
+            <NumberRow label={t('sodium')} value={n.sodium} onChange={setK('sodium')} suffix="mg" />
+          </>
+        )}
       </Section>
+      {!more && !hasExtras && (
+        <button className="text-2 mx-8 mt-2 flex items-center gap-1 text-[15px]" onClick={() => setMore(true)}>
+          {t('moreNutrition')} <ChevronDown size={16} />
+        </button>
+      )}
 
-      {Object.entries(STORE_TYPE_META).map(([type, meta]) => {
-        const list = STORES.filter((s) => s.type === type)
-        if (!list.length) return null
-        return (
-          <Section key={type} title={`${t('boughtAt')} · ${meta[lang]}`}>
-            {list.map((s) => {
-              const on = stores.includes(s.id)
-              return (
-                <button key={s.id} className="row" onClick={() => setStores((x) => (on ? x.filter((i) => i !== s.id) : [...x, s.id]))}>
-                  <span className="flex-1">{nameOf(s.name, lang)}</span>
-                  {on && <span className="link font-semibold">✓</span>}
-                </button>
-              )
-            })}
-          </Section>
-        )
-      })}
+      <div className="mx-4 mt-6">
+        <h3 className="section-title px-0">
+          {t('boughtAt')} <span className="normal-case">({t('optional')})</span>
+        </h3>
+        <div className="flex flex-wrap gap-2">
+          {TAGGABLE.map((s) => {
+            const on = stores.includes(s.id)
+            return (
+              <button
+                key={s.id}
+                onClick={() => setStores((x) => (on ? x.filter((i) => i !== s.id) : [...x, s.id]))}
+                className={`rounded-full px-3 py-1.5 text-[14px] ${on ? 'bg-accent text-white' : 'bg-cell'}`}
+              >
+                {nameOf(s.name, lang)}
+              </button>
+            )
+          })}
+        </div>
+      </div>
 
-      <div className="mx-4 mt-6 space-y-3">
+      <div className="mx-4 mt-8">
         <button className="btn-primary w-full" disabled={!valid} onClick={save}>
           {t('save')}
         </button>
-        {code && (
-          <a href={offContributeUrl(code)} target="_blank" rel="noreferrer" className="link block text-center text-[15px]">
-            {t('contributeOff')}
-          </a>
-        )}
       </div>
     </div>
   )

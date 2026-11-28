@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { Bar, BarChart, CartesianGrid, Line, LineChart, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
-import { nameOf, useLang, useT } from '../lib/i18n'
+import { useLang, useT } from '../lib/i18n'
 import { shiftISO, todayISO, useStore } from '../lib/store'
 import { fmt, macroGoals, totals } from '../lib/nutrition'
 import { NumberRow, Section, Segmented } from './ui'
@@ -40,22 +40,6 @@ export function Stats() {
   const logged = days.filter((d) => d.logged)
   const avg = (k: 'kcal' | 'protein' | 'carbs' | 'fat') => (logged.length ? logged.reduce((a, d) => a + d[k], 0) / logged.length : 0)
 
-  let streak = 0
-  // today not logged yet doesn't break the streak
-  for (let i = diary[today]?.length ? 0 : 1; diary[shiftISO(today, -i)]?.length; i++) streak++
-
-  const top = useMemo(() => {
-    const m = new Map<string, { name: string; count: number }>()
-    for (const list of Object.values(diary))
-      for (const e of list) {
-        if (e.food.id.startsWith('quick:')) continue
-        const cur = m.get(e.food.id) ?? { name: nameOf(e.food.name, lang), count: 0 }
-        cur.count++
-        m.set(e.food.id, cur)
-      }
-    return [...m.values()].sort((a, b) => b.count - a.count).slice(0, 8)
-  }, [diary, lang])
-
   const weightData = weights.slice(-60).map((x) => ({ ...x, label: x.date.slice(5).replace('-', '/') }))
   const first = weights[0]?.kg
   const last = weights.at(-1)?.kg
@@ -81,10 +65,6 @@ export function Stats() {
               <div className="text-2 text-[13px]">{t('goal')}</div>
               <div className="text-[20px] font-semibold tabular-nums">{goals.kcal}</div>
             </div>
-            <div>
-              <div className="text-2 text-[13px]">{t('streak')}</div>
-              <div className="text-[20px] font-semibold tabular-nums">{streak}</div>
-            </div>
           </div>
           <div className="mt-3 h-48">
             <ResponsiveContainer>
@@ -99,24 +79,6 @@ export function Stats() {
             </ResponsiveContainer>
           </div>
         </div>
-      </Section>
-
-      <Section title={t('macrosAvg')}>
-        {(
-          [
-            ['carbs', 'var(--color-carbs)'],
-            ['fat', 'var(--color-fat)'],
-            ['protein', 'var(--color-protein)'],
-          ] as const
-        ).map(([k, c]) => (
-          <div key={k} className="row">
-            <span className="h-2.5 w-2.5 rounded-full" style={{ background: c }} />
-            <span className="flex-1">{t(k)}</span>
-            <span className="tabular-nums">
-              {fmt(avg(k))} g <span className="text-2">/ {goals[k]} g</span>
-            </span>
-          </div>
-        ))}
       </Section>
 
       <Section title={t('weightLog')} foot={first != null && last != null && weights.length > 1 ? `${last - first > 0 ? '+' : ''}${fmt(last - first, 1)} kg` : undefined}>
@@ -139,16 +101,6 @@ export function Stats() {
         </button>
       </Section>
 
-      {top.length > 0 && (
-        <Section title={t('topFoods')}>
-          {top.map((f, i) => (
-            <div key={i} className="row">
-              <span className="min-w-0 flex-1 truncate">{f.name}</span>
-              <span className="text-2 tabular-nums">{f.count}×</span>
-            </div>
-          ))}
-        </Section>
-      )}
     </div>
   )
 }

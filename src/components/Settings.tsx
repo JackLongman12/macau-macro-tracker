@@ -1,26 +1,37 @@
 import { useEffect, useState } from 'react'
 import { Capacitor } from '@capacitor/core'
+import type { Food } from '../types'
 import { checkForUpdate, currentVersion, openDownload, REPO } from '../lib/updates'
 import { useT } from '../lib/i18n'
 import { useStore } from '../lib/store'
 import { LangSwitch, ProfileForm } from './ProfileForm'
-import { downloadJson, readJson } from './MyFoods'
-import { Section } from './ui'
-import { MACAU_FOODS } from '../data/macauFoods'
-import { STORES } from '../data/stores'
+import { FoodForm } from './FoodForm'
+import { FoodRow, NavRow, Section, Sheet } from './ui'
+
+function downloadJson(name: string, data: unknown) {
+  const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' })
+  const a = document.createElement('a')
+  a.href = URL.createObjectURL(blob)
+  a.download = name
+  a.click()
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000)
+}
 
 export function Settings() {
   const t = useT()
-  const profile = useStore((s) => s.profile)
+  const profile = useStore((s) => s.profile)!
   const setProfile = useStore((s) => s.setProfile)
   const importData = useStore((s) => s.importData)
   const reset = useStore((s) => s.reset)
-  const [saved, setSaved] = useState(false)
+  const customFoods = useStore((s) => s.customFoods)
+  const [foodsOpen, setFoodsOpen] = useState(false)
   const [version, setVersion] = useState('')
   const [upd, setUpd] = useState<'idle' | 'checking' | 'latest' | { latest: string; url: string }>('idle')
+
   useEffect(() => {
     currentVersion().then(setVersion)
   }, [])
+
   const check = async () => {
     setUpd('checking')
     const u = await checkForUpdate().catch(() => null)
@@ -28,11 +39,11 @@ export function Settings() {
   }
 
   const exportAll = () => {
-    const { diary, water, exercise, weights, customFoods, favourites, recent, profile, lang, offCache } = useStore.getState()
+    const { diary, weights, customFoods, favourites, recent, profile, lang, offCache } = useStore.getState()
     downloadJson(`macau-macros-backup-${new Date().toISOString().slice(0, 10)}.json`, {
       kind: 'macau-macros-backup',
       version: 1,
-      data: { diary, water, exercise, weights, customFoods, favourites, recent, profile, lang, offCache },
+      data: { diary, weights, customFoods, favourites, recent, profile, lang, offCache },
     })
   }
 
@@ -41,22 +52,16 @@ export function Settings() {
       <h1 className="px-4 pt-3 text-[34px] font-bold">{t('settings')}</h1>
 
       <div className="mx-4 mt-4">
-        <h2 className="section-title">{t('language')}</h2>
         <LangSwitch />
       </div>
 
-      <ProfileForm
-        key={JSON.stringify(profile)}
-        initial={profile}
-        cta={saved ? t('saved') : t('save')}
-        onSave={(p) => {
-          setProfile(p)
-          setSaved(true)
-          setTimeout(() => setSaved(false), 1500)
-        }}
-      />
+      <ProfileForm key={JSON.stringify(profile)} initial={profile} cta={t('save')} onSave={setProfile} />
 
-      <Section title={t('data')} className="!mt-0">
+      <Section>
+        <NavRow label={t('foods')} detail={customFoods.length || undefined} onClick={() => setFoodsOpen(true)} />
+      </Section>
+
+      <Section title={t('data')}>
         <button className="row link" onClick={exportAll}>
           {t('exportData')}
         </button>
@@ -69,7 +74,7 @@ export function Settings() {
             onChange={async (e) => {
               const f = e.target.files?.[0]
               if (!f) return
-              const json = await readJson(f)
+              const json = JSON.parse(await f.text())
               if (json?.kind === 'macau-macros-backup' && json.data) importData(json.data)
             }}
           />
@@ -79,7 +84,7 @@ export function Settings() {
         </button>
       </Section>
 
-      <Section title={t('version')}>
+      <Section title={t('about')} foot={t('sourcesShort')}>
         <div className="row">
           <span className="flex-1">{t('version')}</span>
           <span className="text-2">{version}</span>
@@ -97,25 +102,53 @@ export function Settings() {
           )
         ) : (
           <a className="row link" href={`https://github.com/${REPO}/releases/latest`} target="_blank" rel="noreferrer">
-            Android APK
+            {t('getAndroidApp')}
           </a>
         )}
       </Section>
 
-      <Section title={t('sources')} foot={t('installHint')}>
-        <div className="row text-2 text-[15px]">{t('sourcesText')}</div>
-        <div className="row">
-          <span className="flex-1">{t('macauDb')}</span>
-          <span className="text-2">{MACAU_FOODS.length}</span>
-        </div>
-        <div className="row">
-          <span className="flex-1">{t('stores')}</span>
-          <span className="text-2">{STORES.length}</span>
-        </div>
-        <a className="row link" href="https://world.openfoodfacts.org" target="_blank" rel="noreferrer">
-          openfoodfacts.org
-        </a>
-      </Section>
+      <MyFoodsSheet open={foodsOpen} onClose={() => setFoodsOpen(false)} />
     </div>
+  )
+}
+
+function MyFoodsSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
+  const t = useT()
+  const foods = useStore((s) => s.customFoods)
+  const upsert = useStore((s) => s.upsertCustomFood)
+  const remove = useStore((s) => s.removeCustomFood)
+  const [editing, setEditing] = useState<Food | null>(null)
+
+  return (
+    <Sheet open={open} onClose={editing ? () => setEditing(null) : onClose} onBack={editing ? () => setEditing(null) : undefined} title={editing ? t('edit') : t('foods')}>
+      {editing ? (
+        <>
+          <FoodForm
+            initial={editing}
+            onSave={(f) => {
+              upsert(f)
+              setEditing(null)
+            }}
+          />
+          <button
+            className="text-bad mx-4 -mt-4 mb-10 block text-[17px]"
+            onClick={() => {
+              remove(editing.id)
+              setEditing(null)
+            }}
+          >
+            {t('delete')}
+          </button>
+        </>
+      ) : foods.length ? (
+        <Section foot={t('myFoodsFoot')}>
+          {foods.map((f) => (
+            <FoodRow key={f.id} food={f} onClick={() => setEditing(f)} />
+          ))}
+        </Section>
+      ) : (
+        <p className="section-foot mx-4 mt-8 text-center">{t('noCustomFoods')}</p>
+      )}
+    </Sheet>
   )
 }

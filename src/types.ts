@@ -93,5 +93,4 @@ export interface Profile {
   kcalOverride?: number
   /** macro split in % of calories */
   split: { protein: number; carbs: number; fat: number }
-  waterGoalMl: number
 }

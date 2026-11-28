@@ -70,21 +70,3 @@ export const fmt = (n: number | undefined, d = 0) => {
   const p = 10 ** d
   return String(Math.round(n * p) / p)
 }
-
-/** MET values for activities common in Macau */
-export const EXERCISES = [
-  { id: 'walk', met: 3.5, en: 'Walking (incl. Macau hills)', zh: '步行（上落斜）', pt: 'Caminhada' },
-  { id: 'hike', met: 6, en: 'Hiking (Coloane / Guia trails)', zh: '行山（路環／松山）', pt: 'Caminhada na montanha' },
-  { id: 'run', met: 9.8, en: 'Running (~10 km/h)', zh: '跑步（約10公里/小時）', pt: 'Corrida' },
-  { id: 'cycle', met: 7, en: 'Cycling', zh: '踩單車', pt: 'Ciclismo' },
-  { id: 'swim', met: 7, en: 'Swimming', zh: '游泳', pt: 'Natação' },
-  { id: 'gym', met: 5, en: 'Weight training', zh: '健身／重量訓練', pt: 'Musculação' },
-  { id: 'ball', met: 7, en: 'Basketball / football', zh: '籃球／足球', pt: 'Basquetebol / futebol' },
-  { id: 'badminton', met: 5.5, en: 'Badminton', zh: '羽毛球', pt: 'Badminton' },
-  { id: 'dance', met: 5, en: 'Dance / aerobics', zh: '跳舞／健體操', pt: 'Dança' },
-  { id: 'yoga', met: 3, en: 'Yoga / tai chi', zh: '瑜伽／太極', pt: 'Ioga / tai chi' },
-]
-
-export function exerciseKcal(met: number, kg: number, minutes: number) {
-  return Math.round(met * kg * (minutes / 60))
-}

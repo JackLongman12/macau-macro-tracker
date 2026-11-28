@@ -2,13 +2,6 @@ import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
 import type { Entry, Food, Lang, Meal, Profile } from '../types'
 
-export interface ExerciseEntry {
-  id: string
-  name: string
-  minutes: number
-  kcal: number
-}
-
 export interface WeightEntry {
   date: string
   kg: number
@@ -18,8 +11,6 @@ interface State {
   lang: Lang
   profile: Profile | null
   diary: Record<string, Entry[]>
-  water: Record<string, number>
-  exercise: Record<string, ExerciseEntry[]>
   weights: WeightEntry[]
   customFoods: Food[]
   recent: Food[]
@@ -35,9 +26,6 @@ interface State {
   updateEntry: (date: string, id: string, patch: Partial<Entry>) => void
   removeEntry: (date: string, id: string) => void
   copyDay: (from: string, to: string) => void
-  addWater: (date: string, ml: number) => void
-  addExercise: (date: string, e: Omit<ExerciseEntry, 'id'>) => void
-  removeExercise: (date: string, id: string) => void
   logWeight: (date: string, kg: number) => void
   upsertCustomFood: (f: Food) => void
   removeCustomFood: (id: string) => void
@@ -74,8 +62,6 @@ const initial = () => ({
   lang: detectLang(),
   profile: null,
   diary: {},
-  water: {},
-  exercise: {},
   weights: [],
   customFoods: [],
   recent: [],
@@ -115,11 +101,6 @@ export const useStore = create<State>()(
             [to]: [...(s.diary[to] ?? []), ...(s.diary[from] ?? []).map((e) => ({ ...e, id: uid(), createdAt: Date.now() }))],
           },
         })),
-      addWater: (date, ml) => set((s) => ({ water: { ...s.water, [date]: Math.max(0, (s.water[date] ?? 0) + ml) } })),
-      addExercise: (date, e) =>
-        set((s) => ({ exercise: { ...s.exercise, [date]: [...(s.exercise[date] ?? []), { ...e, id: uid() }] } })),
-      removeExercise: (date, id) =>
-        set((s) => ({ exercise: { ...s.exercise, [date]: (s.exercise[date] ?? []).filter((e) => e.id !== id) } })),
       logWeight: (date, kg) =>
         set((s) => {
           const weights = [...s.weights.filter((w) => w.date !== date), { date, kg }].sort((a, b) => a.date.localeCompare(b.date))

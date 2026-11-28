@@ -1,4 +1,4 @@
-import { ChevronLeft, ChevronRight } from 'lucide-react'
+import { Check, ChevronLeft, ChevronRight, Plus } from 'lucide-react'
 import { useEffect, type ReactNode } from 'react'
 import type { Food } from '../types'
 import { altNameOf, nameOf, useLang, useT } from '../lib/i18n'
@@ -94,26 +94,28 @@ export function SourceLabel({ food }: { food: Food }) {
   return <span>{t('fromMacau')}</span>
 }
 
-export function FoodRow({ food, onClick, onQuickAdd }: { food: Food; onClick?: () => void; onQuickAdd?: () => void }) {
+export function FoodRow({ food, onClick, onQuickAdd, added }: { food: Food; onClick?: () => void; onQuickAdd?: () => void; added?: boolean }) {
   const lang = useLang()
   const s = food.servings[0]
   const kcal = s ? (food.per100.kcal * s.amount) / 100 : food.per100.kcal
   const sLabel = s ? nameOf(s.label, lang) : `100 ${food.unit}`
-  const sub = [altNameOf(food.name, lang), food.brand, sLabel].filter(Boolean).join(', ')
+  const sub = [food.brand || altNameOf(food.name, lang), sLabel].filter(Boolean).join(' · ')
   return (
     <div className="row py-2">
       <button onClick={onClick} className="flex min-w-0 flex-1 items-center gap-3 text-left">
-        {food.image && <img src={food.image} alt="" className="h-10 w-10 shrink-0 rounded-md bg-white object-contain" loading="lazy" onError={(e) => (e.currentTarget.style.display = 'none')} />}
         <span className="min-w-0 flex-1">
           <span className="block truncate text-[17px]">{nameOf(food.name, lang)}</span>
-          <span className="text-2 block truncate text-[13px]">
-            {fmt(kcal)} kcal, {sub}
-          </span>
+          <span className="text-2 block truncate text-[13px]">{sub}</span>
         </span>
+        <span className="shrink-0 text-[15px] tabular-nums">{fmt(kcal)}</span>
       </button>
       {onQuickAdd && (
-        <button onClick={onQuickAdd} className="link -mr-1 flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-2xl leading-none" aria-label="add">
-          +
+        <button
+          onClick={onQuickAdd}
+          className={`-mr-1 flex h-8 w-8 shrink-0 items-center justify-center rounded-full transition ${added ? 'bg-good text-white' : 'bg-fill link'}`}
+          aria-label="add one serving"
+        >
+          {added ? <Check size={18} strokeWidth={2.6} /> : <Plus size={18} strokeWidth={2.6} />}
         </button>
       )}
     </div>
@@ -146,6 +148,7 @@ export function NumberRow({ label, value, onChange, step = 1, suffix, placeholde
         inputMode="decimal"
         step={step}
         className="row-input"
+        onFocus={(e) => e.currentTarget.select()}
         value={value ?? ''}
         placeholder={placeholder}
         onChange={(e) => onChange(e.target.value === '' ? undefined : parseFloat(e.target.value))}
