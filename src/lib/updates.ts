@@ -8,7 +8,8 @@ export const REPO = 'JackLongman12/macau-macro-tracker'
 
 /**
  * Built-in updates, two kinds:
- *  - web: the app's screens/logic (a zip of dist/). Downloaded in the background and swapped in on restart.
+ *  - web: the app's screens/logic (a zip of dist/). Downloaded in the background and swapped in silently
+ *    the next time the app goes to the background — no prompt, no restart button.
  *  - native: a new APK (new permissions/plugins). Downloaded in-app, then Android's installer opens over the app.
  * Each release body carries a hidden marker: <!-- mm-update {"version":"1.3.1","native":"1.3.0"} -->
  * "native" = the oldest installed APK version that can run this release's web bundle.
@@ -101,7 +102,7 @@ export const useUpdates = create<UpdateState>((set, get) => ({
         return set({ status: latest.apkUrl ? 'native' : 'uptodate', latest })
       }
 
-      // screens-only update: fetch quietly, apply on next restart
+      // screens-only update: fetch quietly; it's applied when the app is next backgrounded (or relaunched)
       set({ status: 'downloading', percent: 0, latest })
       const sub = await CapacitorUpdater.addListener('download', (e) => set({ percent: e.percent }))
       try {
@@ -150,4 +151,9 @@ export async function initUpdates() {
   setTimeout(() => useUpdates.getState().check(), 2000)
   // also check when the app comes back to the front
   CapApp.addListener('resume', () => useUpdates.getState().check())
+  // Swap in a downloaded update while the app is out of sight, so the next time you look it's just newer.
+  CapApp.addListener('pause', () => {
+    const { status, restart } = useUpdates.getState()
+    if (status === 'ready') restart()
+  })
 }

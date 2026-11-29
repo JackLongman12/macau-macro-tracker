@@ -5,9 +5,10 @@ import { useUpdates } from '../lib/updates'
 /** Slim bar above the tab bar. Updates never leave the app. */
 export function UpdateBar() {
   const t = useT()
-  const { status, percent, latest, dismissed, restart, installNative, dismiss } = useUpdates()
+  const { status, percent, latest, dismissed, installNative, dismiss } = useUpdates()
 
-  const show = !dismissed && (status === 'ready' || status === 'native' || status === 'installing')
+  // screens updates are invisible (applied in the background); only rare full-app updates ask for a tap
+  const show = !dismissed && (status === 'native' || status === 'installing')
   if (!show) return null
 
   return (
@@ -25,7 +26,7 @@ export function UpdateBar() {
             </>
           ) : (
             <>
-              <div className="head text-[15px]">{status === 'ready' ? t('updReady') : t('updNew')}</div>
+              <div className="head text-[15px]">{t('updNew')}</div>
               <div className="text-2 truncate text-[13px]">
                 {t('version')} {latest?.version}
                 {status === 'native' && ` · ${t('updNativeHint')}`}
@@ -33,11 +34,6 @@ export function UpdateBar() {
             </>
           )}
         </div>
-        {status === 'ready' && (
-          <button className="btn-primary !px-4 !py-2 text-[14px]" onClick={restart}>
-            {t('updRestart')}
-          </button>
-        )}
         {status === 'native' && (
           <button className="btn-primary !px-4 !py-2 text-[14px]" onClick={installNative}>
             {t('updInstall')}
