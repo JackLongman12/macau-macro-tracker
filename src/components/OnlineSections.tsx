@@ -21,12 +21,6 @@ export function OnlineSections({ results, render }: { results: OnlineResults; re
               <Loader2 size={14} className="animate-spin" /> {t(TITLES[id])}…
             </p>
           )
-        if (r.error === 'usda-limit')
-          return (
-            <p key={id} className="section-foot mx-4 mt-5">
-              {t('usdaLimit')}
-            </p>
-          )
         return null
       })}
     </>

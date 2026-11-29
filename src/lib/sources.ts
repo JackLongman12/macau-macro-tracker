@@ -1,5 +1,4 @@
 import type { Food, Nutrients } from '../types'
-import { useStore } from './store'
 
 /**
  * Extra product databases (all free, all callable straight from the phone):
@@ -10,7 +9,7 @@ import { useStore } from './store'
  */
 
 const round1 = (n: number) => Math.round(n * 10) / 10
-const usdaKey = () => useStore.getState().usdaKey?.trim() || 'DEMO_KEY'
+const USDA_KEY = 'DEMO_KEY'
 
 // ───────────────────────── USDA ─────────────────────────
 
@@ -61,7 +60,7 @@ function usdaToFood(f: UsdaFood): Food | null {
 }
 
 export async function usdaSearch(query: string, signal?: AbortSignal): Promise<Food[]> {
-  const url = `https://api.nal.usda.gov/fdc/v1/foods/search?query=${encodeURIComponent(query)}&dataType=Branded&pageSize=25&api_key=${encodeURIComponent(usdaKey())}`
+  const url = `https://api.nal.usda.gov/fdc/v1/foods/search?query=${encodeURIComponent(query)}&dataType=Branded&pageSize=25&api_key=${USDA_KEY}`
   const res = await fetch(url, { signal })
   if (res.status === 429) throw new Error('usda-limit')
   if (!res.ok) throw new Error('USDA ' + res.status)

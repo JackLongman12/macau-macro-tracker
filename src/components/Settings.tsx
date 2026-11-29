@@ -8,7 +8,6 @@ import { ThemePicker } from './ThemePicker'
 import { FoodForm } from './FoodForm'
 import { RecipeBuilder } from './RecipeBuilder'
 import { HealthSection } from './HealthSection'
-import { DatabasesSection } from './DatabasesSection'
 import { FoodRow, NavRow, Section, Sheet } from './ui'
 
 function downloadJson(name: string, data: unknown) {
@@ -31,11 +30,11 @@ export function Settings() {
   const upd = useUpdates()
 
   const exportAll = () => {
-    const { diary, weights, customFoods, favourites, recent, profile, lang, offCache, healthOn } = useStore.getState()
+    const { diary, weights, customFoods, recent, profile, lang, offCache, healthOn } = useStore.getState()
     downloadJson(`macau-macros-backup-${new Date().toISOString().slice(0, 10)}.json`, {
       kind: 'macau-macros-backup',
       version: 1,
-      data: { diary, weights, customFoods, favourites, recent, profile, lang, offCache, healthOn },
+      data: { diary, weights, customFoods, recent, profile, lang, offCache, healthOn },
     })
   }
 
@@ -52,8 +51,6 @@ export function Settings() {
       <ProfileForm key={JSON.stringify(profile)} initial={profile} cta={t('save')} onSave={setProfile} />
 
       <HealthSection />
-
-      <DatabasesSection />
 
       <Section>
         <NavRow label={t('foods')} detail={customFoods.length || undefined} onClick={() => setFoodsOpen(true)} />

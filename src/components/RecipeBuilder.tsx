@@ -17,13 +17,12 @@ export function RecipeBuilder({ initial, onSave }: { initial?: Food; onSave: (f:
   const [name, setName] = useState(initial ? nameOf(initial.name, lang) : '')
   const [items, setItems] = useState<RecipeItem[]>(initial?.recipe?.items ?? [])
   const [servings, setServings] = useState(initial?.recipe?.servings ?? 2)
-  const [cooked, setCooked] = useState<number | undefined>(initial?.recipe?.cookedWeight)
   const [picking, setPicking] = useState(false)
   const [editIdx, setEditIdx] = useState<number | null>(null)
 
   const total = sum(items.map((i) => scale(i.food, i.amount)))
   const rawWeight = items.reduce((a, i) => a + i.amount, 0)
-  const weight = cooked && cooked > 0 ? cooked : rawWeight
+  const weight = initial?.recipe?.cookedWeight || rawWeight
   const perServing = servings > 0 ? total.kcal / servings : 0
   const valid = name.trim() && items.length > 0 && servings > 0
 
@@ -38,7 +37,7 @@ export function RecipeBuilder({ initial, onSave }: { initial?: Food; onSave: (f:
       per100: { kcal: r(total.kcal), protein: r(total.protein), carbs: r(total.carbs), fat: r(total.fat), sugar: r(total.sugar), fiber: r(total.fiber), satFat: r(total.satFat), sodium: r(total.sodium) },
       servings: [{ label: { en: `1 serving (1/${servings})`, zh: `1份（共${servings}份）`, pt: `1 porção (1/${servings})` }, amount: Math.round((weight / servings) * 10) / 10 }],
       source: 'custom',
-      recipe: { items, servings, cookedWeight: cooked && cooked > 0 ? cooked : undefined },
+      recipe: { items, servings, cookedWeight: initial?.recipe?.cookedWeight },
     })
   }
 
@@ -113,22 +112,6 @@ export function RecipeBuilder({ initial, onSave }: { initial?: Food; onSave: (f:
               </div>
             </div>
 
-            {/* Optional cooked weight */}
-            <Section foot={t('cookedWeightFoot')}>
-              <label className="row">
-                <span className="flex-1">{t('cookedWeight')}</span>
-                <input
-                  type="number"
-                  inputMode="decimal"
-                  className="row-input max-w-24"
-                  placeholder={t('optional')}
-                  value={cooked ?? ''}
-                  onFocus={(e) => e.currentTarget.select()}
-                  onChange={(e) => setCooked(e.target.value === '' ? undefined : parseFloat(e.target.value))}
-                />
-                <span className="text-2">g</span>
-              </label>
-            </Section>
           </>
         )}
       </div>

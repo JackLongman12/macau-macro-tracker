@@ -1,11 +1,8 @@
 import { useMemo, useState } from 'react'
-import { ChevronDown, Heart, Minus, Plus } from 'lucide-react'
+import { Minus, Plus } from 'lucide-react'
 import type { Food, Meal } from '../types'
 import { altNameOf, nameOf, useLang, useT } from '../lib/i18n'
 import { fmt, scale } from '../lib/nutrition'
-import { useStore } from '../lib/store'
-import { storesOf } from '../lib/search'
-import { STORES } from '../data/stores'
 import { SourceLabel } from './ui'
 
 export const MEALS: Meal[] = ['breakfast', 'lunch', 'dinner', 'snacks']
@@ -44,8 +41,6 @@ export function FoodDetail({
 }) {
   const t = useT()
   const lang = useLang()
-  const favs = useStore((s) => s.favourites)
-  const toggleFav = useStore((s) => s.toggleFavourite)
 
   // Units the user can pick: the food's own servings, then plain grams/ml.
   const units = useMemo<Unit[]>(
@@ -65,7 +60,6 @@ export function FoodDetail({
   const [unitKey, setUnitKey] = useState(init.unit.key)
   const [qtyText, setQtyText] = useState(String(+init.qty.toFixed(2)))
   const [meal, setMeal] = useState<Meal>(initialMeal ?? defaultMeal())
-  const [more, setMore] = useState(false)
 
   const unit = units.find((u) => u.key === unitKey)!
   const qty = Math.max(0, parseFloat(qtyText) || 0)
@@ -82,10 +76,6 @@ export function FoodDetail({
     setUnitKey(u.key)
   }
 
-  const stores = storesOf(food)
-    .map((id) => STORES.find((s) => s.id === id))
-    .filter((s): s is NonNullable<typeof s> => !!s)
-  const fav = favs.includes(food.id)
   const note = unit.grams ? `${fmt(amount)} ${food.unit}` : describeAmount(unit.label, qty)
 
   return (
@@ -98,9 +88,6 @@ export function FoodDetail({
             <div className="head text-[24px] leading-tight">{nameOf(food.name, lang)}</div>
             <div className="text-2 mt-0.5 text-[15px]">{[altNameOf(food.name, lang), food.brand].filter(Boolean).join(' · ')}</div>
           </div>
-          <button onClick={() => toggleFav(food.id)} className="-mr-1 p-1.5" aria-label="favourite">
-            <Heart size={24} className={fav ? 'fill-bad text-bad' : 'text-3'} />
-          </button>
         </div>
 
         {/* Result: what you're about to log */}
@@ -179,38 +166,10 @@ export function FoodDetail({
           ))}
         </div>
 
-        {/* Details, tucked away */}
-        <button className="text-2 mx-4 mt-6 flex items-center gap-1 text-[15px]" onClick={() => setMore((v) => !v)}>
-          {t('moreNutrition')} <ChevronDown size={16} className={more ? 'rotate-180' : ''} />
-        </button>
-        {more && (
-          <div className="group-list rows mx-4 mt-2 text-[15px]">
-            {(
-              [
-                ['sugar', 'g'],
-                ['fiber', 'g'],
-                ['satFat', 'g'],
-                ['sodium', 'mg'],
-              ] as const
-            ).map(([k, u]) => (
-              <div key={k} className="row min-h-0 py-2.5">
-                <span className="flex-1">{t(k)}</span>
-                <span className="text-2 tabular-nums">{food.per100[k] != null ? `${fmt(n[k], 1)} ${u}` : '–'}</span>
-              </div>
-            ))}
-            {(stores.length > 0 || food.where) && (
-              <div className="row min-h-0 items-start py-2.5">
-                <span className="shrink-0">{t('boughtAt')}</span>
-                <span className="text-2 flex-1 text-right">{stores.length ? stores.map((s) => nameOf(s.name, lang)).join(', ') : food.where}</span>
-              </div>
-            )}
-            <div className="row text-2 min-h-0 py-2.5 text-[13px]">
-              <SourceLabel food={food} />
-              {food.barcode && ` · ${food.barcode}`}
-              {food.estimate && ` · ${t('estimateNote')}`}
-            </div>
-          </div>
-        )}
+        <p className="section-foot mx-4 mt-6">
+          <SourceLabel food={food} />
+          {food.estimate && ` · ${t('estimateNote')}`}
+        </p>
         {onDelete && (
           <button className="text-bad mx-4 mt-6 block text-[17px]" onClick={onDelete}>
             {t('removeFromDiary')}

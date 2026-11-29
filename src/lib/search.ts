@@ -1,6 +1,5 @@
 import type { Food } from '../types'
 import { MACAU_FOODS } from '../data/macauFoods'
-import { FOOD_STORES, STORES } from '../data/stores'
 
 const norm = (s: string) =>
   s
@@ -11,7 +10,7 @@ const norm = (s: string) =>
 
 function haystack(f: Food) {
   return norm(
-    [f.name.en, f.name.zh, f.name.pt, f.brand, f.barcode, ...(f.aliases ?? []), f.where, ...(f.stores ?? [])]
+    [f.name.en, f.name.zh, f.name.pt, f.brand, f.barcode, ...(f.aliases ?? [])]
       .filter(Boolean)
       .join(' | '),
   )
@@ -49,18 +48,4 @@ export function searchLocal(query: string, extra: Food[] = []): Food[] {
 
 export function findByBarcode(code: string, extra: Food[]): Food | undefined {
   return extra.find((f) => f.barcode === code) ?? MACAU_FOODS.find((f) => f.barcode === code)
-}
-
-export function storesOf(f: Food): string[] {
-  return [...new Set([...(f.stores ?? []), ...(FOOD_STORES[f.id] ?? [])])]
-}
-
-export function foodsForStore(storeId: string, custom: Food[]): Food[] {
-  const store = STORES.find((s) => s.id === storeId)
-  const all = [...custom, ...MACAU_FOODS]
-  const explicit = all.filter((f) => storesOf(f).includes(storeId))
-  const byCat = store?.categories?.length
-    ? MACAU_FOODS.filter((f) => store.categories!.includes(f.category) && !explicit.includes(f))
-    : []
-  return [...explicit, ...byCat]
 }

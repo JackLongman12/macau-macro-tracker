@@ -3,11 +3,9 @@ import { Barcode, Check, Loader2, ScanBarcode, Search, X } from 'lucide-react'
 import type { Food, Meal } from '../types'
 import { nameOf, useLang, useT } from '../lib/i18n'
 import { useStore } from '../lib/store'
-import { foodsForStore, searchLocal } from '../lib/search'
+import { searchLocal } from '../lib/search'
 import { lookupAnyBarcode, useOnlineSearch } from '../lib/lookup'
 import { OnlineSections } from './OnlineSections'
-import { CATEGORY_META, MACAU_FOODS } from '../data/macauFoods'
-import { STORES, STORE_TYPE_META } from '../data/stores'
 import { FoodDetail, defaultMeal } from './FoodDetail'
 import { FoodForm } from './FoodForm'
 import { RecipeBuilder } from './RecipeBuilder'
@@ -21,9 +19,6 @@ type View =
   | { kind: 'lookup'; code: string }
   | { kind: 'notfound'; code: string }
   | { kind: 'create'; barcode?: string }
-  | { kind: 'browse' }
-  | { kind: 'category'; id: string }
-  | { kind: 'store'; id: string }
   | { kind: 'quick' }
   | { kind: 'recipe' }
 
@@ -35,7 +30,6 @@ export function AddFood({ open, onClose, date, meal, scan }: { open: boolean; on
   const [q, setQ] = useState('')
   const [added, setAdded] = useState<string | null>(null)
   const addEntry = useStore((s) => s.addEntry)
-  const customFoods = useStore((s) => s.customFoods)
   const upsertCustom = useStore((s) => s.upsertCustomFood)
   const targetMeal = meal ?? defaultMeal()
 
@@ -99,14 +93,6 @@ export function AddFood({ open, onClose, date, meal, scan }: { open: boolean; on
         return t('quickAdd')
       case 'recipe':
         return t('makeRecipe')
-      case 'browse':
-        return t('browse')
-      case 'category':
-        return CATEGORY_META[view.id]?.[lang]
-      case 'store': {
-        const s = STORES.find((x) => x.id === view.id)
-        return s ? nameOf(s.name, lang) : ''
-      }
       default:
         return `${t('addTo')} ${t(targetMeal)}`
     }
@@ -155,9 +141,6 @@ export function AddFood({ open, onClose, date, meal, scan }: { open: boolean; on
           }}
         />
       )}
-      {view.kind === 'browse' && <Browse go={go} />}
-      {view.kind === 'category' && list([...customFoods, ...MACAU_FOODS].filter((f) => f.category === view.id))}
-      {view.kind === 'store' && list(foodsForStore(view.id, customFoods))}
       {view.kind === 'recipe' && (
         <RecipeBuilder
           onSave={(f) => {
@@ -186,7 +169,6 @@ function Home({ q, setQ, go, list }: { q: string; setQ: (s: string) => void; go:
   const t = useT()
   const customFoods = useStore((s) => s.customFoods)
   const recent = useStore((s) => s.recent)
-  const favIds = useStore((s) => s.favourites)
   const query = q.trim()
   const isBarcode = /^\d{8,14}$/.test(query)
   const local = useMemo(() => searchLocal(query, customFoods).slice(0, 25), [query, customFoods])
@@ -194,13 +176,7 @@ function Home({ q, setQ, go, list }: { q: string; setQ: (s: string) => void; go:
   const anyLoading = online.off.loading || online.dsld.loading || online.usda.loading
   const anyOnline = online.off.results.length + online.dsld.results.length + online.usda.results.length > 0
 
-  // Favourites first, then recent — one list.
-  const mine = useMemo(() => {
-    const all = new Map<string, Food>()
-    for (const f of [...recent, ...customFoods, ...MACAU_FOODS]) if (!all.has(f.id)) all.set(f.id, f)
-    const favs = favIds.map((id) => all.get(id)).filter((f): f is Food => !!f)
-    return [...favs, ...recent.filter((f) => !favIds.includes(f.id))].slice(0, 30)
-  }, [recent, customFoods, favIds])
+  const mine = recent.slice(0, 30)
 
   return (
     <div className="pb-10">
@@ -255,41 +231,10 @@ function Home({ q, setQ, go, list }: { q: string; setQ: (s: string) => void; go:
 
           <Section>
             <NavRow label={t('makeRecipe')} detail={t('makeRecipeHint')} onClick={() => go({ kind: 'recipe' })} />
-            <NavRow label={t('browseMacau')} onClick={() => go({ kind: 'browse' })} />
             <NavRow label={t('quickAdd')} detail={t('quickAddHint')} onClick={() => go({ kind: 'quick' })} />
-            <NavRow label={t('createFood')} onClick={() => go({ kind: 'create' })} />
           </Section>
         </>
       )}
-    </div>
-  )
-}
-
-/** One page for "where to find it": food categories, then stores & restaurants. */
-function Browse({ go }: { go: (v: View) => void }) {
-  const t = useT()
-  const lang = useLang()
-  const customFoods = useStore((s) => s.customFoods)
-  return (
-    <div className="pb-10">
-      <Section title={t('byCategory')}>
-        {Object.entries(CATEGORY_META)
-          .filter(([k]) => MACAU_FOODS.some((f) => f.category === k) || customFoods.some((f) => f.category === k))
-          .map(([k, v]) => (
-            <NavRow key={k} label={v[lang]} onClick={() => go({ kind: 'category', id: k })} />
-          ))}
-      </Section>
-      {Object.entries(STORE_TYPE_META).map(([type, meta]) => {
-        const stores = STORES.filter((s) => s.type === type)
-        if (!stores.length) return null
-        return (
-          <Section key={type} title={meta[lang]}>
-            {stores.map((s) => (
-              <NavRow key={s.id} label={nameOf(s.name, lang)} onClick={() => go({ kind: 'store', id: s.id })} />
-            ))}
-          </Section>
-        )
-      })}
     </div>
   )
 }

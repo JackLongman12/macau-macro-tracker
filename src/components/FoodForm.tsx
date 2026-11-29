@@ -1,10 +1,9 @@
 import { useState } from 'react'
-import { Camera, ChevronDown, Loader2 } from 'lucide-react'
+import { Camera, Loader2 } from 'lucide-react'
 import type { Food, Nutrients } from '../types'
 import { nameOf, useLang, useT } from '../lib/i18n'
 import { uid } from '../lib/store'
 import { parseLabel, toPer100 } from '../lib/labelParser'
-import { STORES } from '../data/stores'
 import { NumberRow, Section, Segmented, TextRow } from './ui'
 
 /** 'g' / 'ml' = values per 100 g/ml; 'serving' = values for one serving of `servingSize` g */
@@ -32,9 +31,6 @@ async function preprocess(file: File): Promise<HTMLCanvasElement> {
   return c
 }
 
-// Only shops that sell packaged products make sense to tag here.
-const TAGGABLE = STORES.filter((s) => ['supermarket', 'convenience', 'pharmacy'].includes(s.type))
-
 export function FoodForm({ initial, barcode, onSave }: { initial?: Food; barcode?: string; onSave: (f: Food) => void }) {
   const t = useT()
   const lang = useLang()
@@ -44,8 +40,6 @@ export function FoodForm({ initial, barcode, onSave }: { initial?: Food; barcode
   const [basis, setBasis] = useState<Basis>(initial?.unit ?? 'g')
   const [servingSize, setServingSize] = useState<number | undefined>(initial?.servings[0]?.amount)
   const [n, setN] = useState<Partial<Nutrients>>(initial?.per100 ?? {})
-  const [stores, setStores] = useState<string[]>(initial?.stores ?? [])
-  const [more, setMore] = useState(false)
   const [ocr, setOcr] = useState<{ busy: boolean; progress: number; done?: boolean; error?: boolean }>({ busy: false, progress: 0 })
 
   const setK = (k: keyof Nutrients) => (v: number | undefined) => setN((x) => ({ ...x, [k]: v }))
@@ -74,7 +68,6 @@ export function FoodForm({ initial, barcode, onSave }: { initial?: Food; barcode
 
   const factor = basis === 'serving' && servingSize ? 100 / servingSize : 1
   const valid = name.trim() && n.kcal != null && (basis !== 'serving' || !!servingSize)
-  const hasExtras = n.sugar != null || n.fiber != null || n.satFat != null || n.sodium != null
 
   const save = () => {
     const r = (v?: number) => (v == null ? undefined : Math.round(v * factor * 10) / 10)
@@ -91,14 +84,9 @@ export function FoodForm({ initial, barcode, onSave }: { initial?: Food; barcode
         protein: r(n.protein) ?? 0,
         carbs: r(n.carbs) ?? 0,
         fat: r(n.fat) ?? 0,
-        sugar: r(n.sugar),
-        fiber: r(n.fiber),
-        satFat: r(n.satFat),
-        sodium: r(n.sodium),
       },
       servings: servingSize ? [{ label: label(servingSize), amount: servingSize }] : [],
       source: 'custom',
-      stores,
     })
   }
 
@@ -144,40 +132,7 @@ export function FoodForm({ initial, barcode, onSave }: { initial?: Food; barcode
         <NumberRow label={t('carbs')} value={n.carbs} onChange={setK('carbs')} step={0.1} suffix="g" />
         <NumberRow label={t('protein')} value={n.protein} onChange={setK('protein')} step={0.1} suffix="g" />
         <NumberRow label={t('fat')} value={n.fat} onChange={setK('fat')} step={0.1} suffix="g" />
-        {(more || hasExtras) && (
-          <>
-            <NumberRow label={t('sugar')} value={n.sugar} onChange={setK('sugar')} step={0.1} suffix="g" />
-            <NumberRow label={t('fiber')} value={n.fiber} onChange={setK('fiber')} step={0.1} suffix="g" />
-            <NumberRow label={t('satFat')} value={n.satFat} onChange={setK('satFat')} step={0.1} suffix="g" />
-            <NumberRow label={t('sodium')} value={n.sodium} onChange={setK('sodium')} suffix="mg" />
-          </>
-        )}
       </Section>
-      {!more && !hasExtras && (
-        <button className="text-2 mx-8 mt-2 flex items-center gap-1 text-[15px]" onClick={() => setMore(true)}>
-          {t('moreNutrition')} <ChevronDown size={16} />
-        </button>
-      )}
-
-      <div className="mx-4 mt-6">
-        <h3 className="section-title px-0">
-          {t('boughtAt')} <span className="normal-case">({t('optional')})</span>
-        </h3>
-        <div className="flex flex-wrap gap-2">
-          {TAGGABLE.map((s) => {
-            const on = stores.includes(s.id)
-            return (
-              <button
-                key={s.id}
-                onClick={() => setStores((x) => (on ? x.filter((i) => i !== s.id) : [...x, s.id]))}
-                className={`chip ${on ? 'chip-on' : ''}`}
-              >
-                {nameOf(s.name, lang)}
-              </button>
-            )
-          })}
-        </div>
-      </div>
 
       <div className="mx-4 mt-8">
         <button className="btn-primary w-full" disabled={!valid} onClick={save}>

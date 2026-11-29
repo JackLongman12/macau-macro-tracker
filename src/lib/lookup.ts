@@ -9,7 +9,7 @@ export type SourceId = 'off' | 'dsld' | 'usda'
 
 /** Barcode → food: your foods, then cache, then Open Food Facts, USDA and the NIH supplement database. */
 export async function lookupAnyBarcode(code: string, signal?: AbortSignal): Promise<Food | null> {
-  const { customFoods, offCache, sources, cacheOff } = useStore.getState()
+  const { customFoods, offCache, cacheOff } = useStore.getState()
   const local = findByBarcode(code, customFoods) ?? offCache[code]
   if (local) return local
   const tries: [SourceId, () => Promise<Food | null>][] = [
@@ -17,8 +17,7 @@ export async function lookupAnyBarcode(code: string, signal?: AbortSignal): Prom
     ['usda', () => usdaBarcode(code, signal)],
     ['dsld', () => dsldBarcode(code, signal)],
   ]
-  for (const [id, run] of tries) {
-    if (sources[id] === false) continue
+  for (const [, run] of tries) {
     try {
       const f = await run()
       if (f) {
@@ -43,7 +42,6 @@ const empty = (): OnlineResults => ({ off: { loading: false, results: [] }, dsld
 
 /** Searches every enabled online database in parallel; each section fills in as it arrives. */
 export function useOnlineSearch(query: string, limit = 25): OnlineResults {
-  const sources = useStore((s) => s.sources)
   const [state, setState] = useState<OnlineResults>(empty)
 
   useEffect(() => {
@@ -60,7 +58,6 @@ export function useOnlineSearch(query: string, limit = 25): OnlineResults {
         ['usda', () => usdaSearch(q, ctrl.signal)],
       ]
       for (const [sid, run] of runs) {
-        if (sources[sid] === false) continue
         setState((s) => ({ ...s, [sid]: { loading: true, results: [] } }))
         run()
           .then((results) => setState((s) => ({ ...s, [sid]: { loading: false, results: results.slice(0, limit) } })))
@@ -71,7 +68,7 @@ export function useOnlineSearch(query: string, limit = 25): OnlineResults {
       clearTimeout(id)
       ctrl.abort()
     }
-  }, [query, limit, sources])
+  }, [query, limit])
 
   return state
 }

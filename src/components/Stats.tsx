@@ -3,7 +3,7 @@ import { Bar, BarChart, CartesianGrid, Line, LineChart, ReferenceLine, Responsiv
 import { useLang, useT } from '../lib/i18n'
 import { shiftISO, todayISO, useStore } from '../lib/store'
 import { fmt, macroGoals, totals } from '../lib/nutrition'
-import { NumberRow, Section, Segmented } from './ui'
+import { NumberRow, Section } from './ui'
 
 const axis = { fontSize: 11, fill: 'var(--text-2)' }
 const tooltip = { borderRadius: 10, fontSize: 13, border: 'none', background: 'var(--cell)', color: 'var(--text)', boxShadow: '0 4px 16px rgba(0,0,0,.15)' }
@@ -15,13 +15,12 @@ export function Stats() {
   const weights = useStore((s) => s.weights)
   const profile = useStore((s) => s.profile)!
   const logWeight = useStore((s) => s.logWeight)
-  const [range, setRange] = useState<'7' | '30'>('7')
   const [w, setW] = useState<number | undefined>(profile.weightKg)
   const goals = macroGoals(profile)
   const today = todayISO()
 
   const days = useMemo(() => {
-    const n = +range
+    const n = 7
     return Array.from({ length: n }, (_, i) => {
       const d = shiftISO(today, i - n + 1)
       const tot = totals(diary[d])
@@ -35,7 +34,7 @@ export function Stats() {
         logged: (diary[d]?.length ?? 0) > 0,
       }
     })
-  }, [diary, range, today, lang])
+  }, [diary, today, lang])
 
   const logged = days.filter((d) => d.logged)
   const avg = (k: 'kcal' | 'protein' | 'carbs' | 'fat') => (logged.length ? logged.reduce((a, d) => a + d[k], 0) / logged.length : 0)
@@ -48,11 +47,7 @@ export function Stats() {
     <div className="pt-safe pb-24">
       <h1 className="head px-4 pt-4 text-[34px]">{t('stats')}</h1>
 
-      <div className="mx-4 mt-3">
-        <Segmented value={range} onChange={setRange} options={[{ value: '7', label: t('last7') }, { value: '30', label: t('last30') }]} />
-      </div>
-
-      <Section title={t('calories')}>
+      <Section title={`${t('calories')} · ${t('last7')}`}>
         <div className="px-4 pt-4 pb-2">
           <div className="flex items-baseline gap-6">
             <div>
@@ -70,7 +65,7 @@ export function Stats() {
             <ResponsiveContainer>
               <BarChart data={days} margin={{ left: -24, right: 0, top: 8 }}>
                 <CartesianGrid vertical={false} stroke="var(--sep)" />
-                <XAxis dataKey="label" tick={axis} tickLine={false} axisLine={false} interval={range === '30' ? 4 : 0} />
+                <XAxis dataKey="label" tick={axis} tickLine={false} axisLine={false} />
                 <YAxis tick={axis} tickLine={false} axisLine={false} />
                 <Tooltip cursor={{ fill: 'var(--fill)' }} contentStyle={tooltip} />
                 <ReferenceLine y={goals.kcal} stroke="var(--good)" strokeDasharray="4 3" />

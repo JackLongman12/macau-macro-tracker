@@ -15,15 +15,10 @@ interface State {
   weights: WeightEntry[]
   /** Health Connect / Apple Health linked: active kcal burned is added to the budget */
   healthOn: boolean
-  /** online databases switched on/off */
-  sources: { off: boolean; dsld: boolean; usda: boolean }
-  /** optional personal USDA FoodData Central key (free; raises the search limit) */
-  usdaKey?: string
   /** active kcal burned per day, from the health app */
   burned: Record<string, number>
   customFoods: Food[]
   recent: Food[]
-  favourites: string[]
   /** foods fetched from Open Food Facts, cached by barcode for offline re-scans */
   offCache: Record<string, Food>
   selectedDate: string
@@ -38,12 +33,9 @@ interface State {
   copyDay: (from: string, to: string) => void
   logWeight: (date: string, kg: number) => void
   setHealthOn: (on: boolean) => void
-  setSource: (id: 'off' | 'dsld' | 'usda', on: boolean) => void
-  setUsdaKey: (k: string) => void
   setBurned: (date: string, kcal: number) => void
   upsertCustomFood: (f: Food) => void
   removeCustomFood: (id: string) => void
-  toggleFavourite: (id: string) => void
   cacheOff: (f: Food) => void
   importData: (data: Partial<State>) => void
   reset: () => void
@@ -79,11 +71,9 @@ const initial = () => ({
   diary: {},
   weights: [],
   healthOn: false,
-  sources: { off: true, dsld: true, usda: true },
   burned: {},
   customFoods: [],
   recent: [],
-  favourites: [],
   offCache: {},
   selectedDate: todayISO(),
 })
@@ -127,8 +117,6 @@ export const useStore = create<State>()(
           return { weights, profile: s.profile && isLatest ? { ...s.profile, weightKg: kg } : s.profile }
         }),
       setHealthOn: (healthOn) => set({ healthOn }),
-      setSource: (id, on) => set((s) => ({ sources: { ...s.sources, [id]: on } })),
-      setUsdaKey: (usdaKey) => set({ usdaKey }),
       setBurned: (date, kcal) => set((s) => (s.burned[date] === kcal ? {} : { burned: { ...s.burned, [date]: kcal } })),
       upsertCustomFood: (f) =>
         set((s) => {
@@ -136,8 +124,6 @@ export const useStore = create<State>()(
           return { customFoods: exists ? s.customFoods.map((c) => (c.id === f.id ? f : c)) : [f, ...s.customFoods] }
         }),
       removeCustomFood: (id) => set((s) => ({ customFoods: s.customFoods.filter((c) => c.id !== id) })),
-      toggleFavourite: (id) =>
-        set((s) => ({ favourites: s.favourites.includes(id) ? s.favourites.filter((f) => f !== id) : [id, ...s.favourites] })),
       cacheOff: (f) => set((s) => (f.barcode ? { offCache: { ...s.offCache, [f.barcode]: f } } : {})),
       importData: (data) => set((s) => ({ ...s, ...data })),
       reset: () => set({ ...initial() }),
